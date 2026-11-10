@@ -25,6 +25,37 @@
   --gutter: clamp(1.25rem, 5vw, 3rem);
   --band: clamp(3.5rem, 9vw, 6.5rem);
   --shadow-paper: 0 1px 2px rgb(20 50 58 / .06), 0 14px 36px -14px rgb(20 50 58 / .22);
+
+  --on-green: #FFFFFF;      /* text on green buttons */
+  --deep-bg: #14323A;       /* "honest" band and footer */
+  --deep-fg: #FCFDFC;
+  --deep-line: rgb(252 253 252 / .18);
+  --wash-text: #3D555C;     /* secondary text on the green wash band */
+  color-scheme: light;
+}
+
+/* Dark theme. Applies when the device is set to dark and the visitor has not
+   chosen light, or when the visitor chooses dark with the theme switch.
+   Keep the two blocks identical. */
+:root[data-theme="dark"] {
+  --mist: #0F2329; --paper: #132B33; --ink: #E6EFEC; --slate: #A7BCB8;
+  --green: #5CC79D; --green-deep: #7FD3AE; --green-wash: #173D33;
+  --marigold-wash: #4D3D12; --line: #2A4850; --ink-soft: #A7BCB8;
+  --on-green: #0F2329; --deep-bg: #0A1A1F; --deep-fg: #E6EFEC;
+  --deep-line: rgb(230 239 236 / .14); --wash-text: #B5CBC5;
+  --shadow-paper: 0 1px 2px rgb(0 0 0 / .3), 0 14px 36px -14px rgb(0 0 0 / .6);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mist: #0F2329; --paper: #132B33; --ink: #E6EFEC; --slate: #A7BCB8;
+    --green: #5CC79D; --green-deep: #7FD3AE; --green-wash: #173D33;
+    --marigold-wash: #4D3D12; --line: #2A4850; --ink-soft: #A7BCB8;
+    --on-green: #0F2329; --deep-bg: #0A1A1F; --deep-fg: #E6EFEC;
+    --deep-line: rgb(230 239 236 / .14); --wash-text: #B5CBC5;
+    --shadow-paper: 0 1px 2px rgb(0 0 0 / .3), 0 14px 36px -14px rgb(0 0 0 / .6);
+    color-scheme: dark;
+  }
 }
 
 /* ---------- Base ---------- */
@@ -66,7 +97,7 @@ svg { display: block; }
 
 .skip {
   position: absolute; left: 1rem; top: -4rem; z-index: 20;
-  background: var(--ink); color: var(--paper);
+  background: var(--deep-bg); color: var(--deep-fg);
   padding: .6rem 1rem; border-radius: 6px;
 }
 .skip:focus { top: 1rem; }
@@ -77,7 +108,7 @@ svg { display: block; }
 .band { padding-block: var(--band); }
 .band--paper { background: var(--paper); }
 .band--wash { background: var(--green-wash); }
-.band--ink { background: var(--ink); color: var(--paper); }
+.band--ink { background: var(--deep-bg); color: var(--deep-fg); }
 
 .split { display: grid; gap: 2rem; }
 .split__head > p, .measure > p { margin-top: .9rem; color: var(--slate); max-width: 34rem; }
@@ -91,40 +122,65 @@ svg { display: block; }
 /* ---------- Header ---------- */
 .top {
   position: sticky; top: 0; z-index: 10;
-  background: rgb(238 243 241 / .88);
+  background: var(--mist);
+  background: color-mix(in srgb, var(--mist) 88%, transparent);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-.top__in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; }
+.top__in { display: flex; align-items: center; gap: .5rem; min-height: 4rem; }
+.top__in .brand { margin-right: auto; }
 .top__nav { display: none; }
 
 .brand { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; min-height: 44px; }
 .brand__mark { width: 2rem; height: 2rem; flex: none; }
 .brand__name { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; letter-spacing: -0.01em; }
-.brand--light { color: var(--paper); }
+.brand--light { color: var(--deep-fg); }
 
-/* Very small phones: keep brand and button on one line. */
+/* Phones: fit brand, button and theme switch on one line. */
+@media (max-width: 27.49rem) {
+  .top .wrap { padding-inline: 1rem; }
+  .brand { gap: .45rem; }
+  .brand__mark { width: 1.75rem; height: 1.75rem; }
+  .brand__name { font-size: 1.1875rem; }
+  .top .btn--small { padding-inline: .75rem; font-size: .9375rem; }
+}
+/* Very small phones: drop the logo mark, keep the name. */
 @media (max-width: 22.49rem) {
   .brand__mark { display: none; }
-  .top .btn--quiet {
-  background: transparent; color: var(--green-deep);
-  box-shadow: inset 0 0 0 2px var(--green);
-}
-.btn--quiet:hover { background: var(--green-wash); }
-.btn--small { padding-inline: .75rem; font-size: .9375rem; }
 }
 
 @media (min-width: 60rem) {
-  .top__nav { display: flex; gap: 2rem; margin-left: auto; margin-right: 1rem; }
+  .top__nav { display: flex; gap: 2rem; margin-right: 1.25rem; }
   .top__nav a { text-decoration: none; font-size: 1rem; color: var(--slate); padding-block: .6rem; }
   .top__nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
 }
+
+/* ---------- Theme switch: the sun is eclipsed into a moon ---------- */
+.theme { display: none; }
+.js .theme {
+  display: inline-grid; place-items: center; flex: none;
+  width: 2.75rem; height: 2.75rem; padding: 0;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 50%;
+  cursor: pointer;
+}
+.theme:hover { border-color: var(--slate); }
+.theme svg { width: 1.375rem; height: 1.375rem; overflow: visible; }
+.theme__body { fill: var(--marigold); stroke: var(--ink); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; }
+.theme__rays { stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; transform-box: view-box; transform-origin: 12px 12px; }
+.theme__shadow { transform: translate(9px, -9px); }
+.theme__stars { fill: var(--marigold); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0); }
+
+[data-theme-mode="dark"] .theme__body { fill: var(--ink); stroke-width: 0; transform: scale(1.55); }
+[data-theme-mode="dark"] .theme__rays { opacity: 0; transform: rotate(45deg) scale(.4); }
+[data-theme-mode="dark"] .theme__shadow { transform: translate(3.2px, -3.2px); }
+[data-theme-mode="dark"] .theme__stars { opacity: 1; transform: scale(1); }
 
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 3.25rem; padding: .75rem 1.6rem;
-  background: var(--green); color: #fff;
+  background: var(--green); color: var(--on-green);
   font: 600 1.125rem/1.2 var(--sans); text-decoration: none;
   border: 0; border-radius: 10px;
   transition: background-color .2s ease, transform .1s ease;
@@ -230,7 +286,7 @@ svg { display: block; }
 .slip__result {
   margin-top: .4rem;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
-  background: var(--green-deep); color: #fff;
+  background: #175E47; color: #fff;
   border-radius: 6px; padding: .9rem 1rem;
 }
 .slip__result-label { font-weight: 600; }
@@ -249,7 +305,7 @@ svg { display: block; }
 .step__n {
   display: grid; place-items: center;
   width: 2.75rem; height: 2.75rem; border-radius: 50%;
-  background: var(--green); color: #fff; border: 2px solid var(--green);
+  background: var(--green); color: var(--on-green); border: 2px solid var(--green);
   font-weight: 700; font-size: 1.125rem;
 }
 /* The last step sits on the band colour so the rail stops at its number. */
@@ -269,7 +325,7 @@ svg { display: block; }
 /* ---------- Vows (dark band) ---------- */
 .band--ink h2 { max-width: 22ch; }
 .vows { margin-top: 2.5rem; display: grid; }
-.vow { padding: 1.5rem 0; border-top: 1px solid rgb(252 253 252 / .18); }
+.vow { padding: 1.5rem 0; border-top: 1px solid var(--deep-line); }
 .vow h3 { font-family: var(--serif); font-weight: 500; font-size: 1.4375rem; letter-spacing: -0.01em; }
 .vow p { margin-top: .6rem; color: var(--ink-soft); }
 @media (min-width: 60rem) {
@@ -333,11 +389,11 @@ svg { display: block; }
 .docs svg { width: 2rem; height: 2rem; color: var(--green-deep); }
 .docs b { display: block; font-weight: 600; }
 .docs span { color: var(--slate); }
-.band--wash .split__head > p { color: #3D555C; }
-.band--wash .docs span { color: #3D555C; }
+.band--wash .split__head > p { color: var(--wash-text); }
+.band--wash .docs span { color: var(--wash-text); }
 
 /* ---------- Footer ---------- */
-.foot { background: var(--ink); color: var(--ink-soft); padding-block: 3rem; font-size: 1rem; }
+.foot { background: var(--deep-bg); color: var(--ink-soft); padding-block: 3rem; font-size: 1rem; }
 .foot__in { display: grid; gap: 1.25rem; }
 .foot__note { max-width: 44rem; }
 .foot__copy { font-size: .9375rem; }
@@ -349,6 +405,13 @@ svg { display: block; }
   html { scroll-behavior: smooth; }
 
   .js .replay { display: inline-flex; }
+
+  .theme__body, .theme__rays, .theme__shadow, .theme__stars {
+    transition: transform .5s cubic-bezier(.5, 0, .2, 1), opacity .35s ease, fill .35s ease, stroke-width .35s ease;
+  }
+  .theme__stars { transition-delay: .15s; }
+  /* Colours across the page ease over when the visitor switches. */
+  .theme-fade, .theme-fade * { transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease !important; }
 
   /* Hero audit: waits (hidden) until the slip is on screen, then plays once. */
   .js .slip:not(.is-live) .slip__verdict,
@@ -386,7 +449,7 @@ svg { display: block; }
     @keyframes grow-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
     @keyframes step-on {
       from { background: var(--paper); color: var(--slate); border-color: var(--line); }
-      to   { background: var(--green); color: #fff; border-color: var(--green); }
+      to   { background: var(--green); color: var(--on-green); border-color: var(--green); }
     }
     @keyframes veil-off { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   }

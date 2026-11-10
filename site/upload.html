@@ -5,7 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Upload documents: HonestClaim</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#EEF3F1">
+  <meta name="theme-color" content="#EEF3F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F2329" media="(prefers-color-scheme: dark)">
+  <script>
+    /* Theme before first paint: the visitor's saved choice, else the device setting. */
+    (function () {
+      var d = document.documentElement, saved = null;
+      d.classList.add('js');
+      try { saved = localStorage.getItem('hc-theme'); } catch (e) {}
+      if (saved === 'light' || saved === 'dark') d.setAttribute('data-theme', saved);
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      d.setAttribute('data-theme-mode', dark ? 'dark' : 'light');
+    })();
+  </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +36,18 @@
         <svg class="brand__mark" aria-hidden="true" viewBox="0 0 48 48"><use href="#i-logo"/></svg>
         <span class="brand__name">HonestClaim</span>
       </a>
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <mask id="theme-eclipse"><rect x="-6" y="-6" width="36" height="36" fill="#fff"/><circle class="theme__shadow" cx="12" cy="12" r="5.6" fill="#000"/></mask>
+          </defs>
+          <g class="theme__rays">
+            <path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/>
+          </g>
+          <circle class="theme__body" cx="12" cy="12" r="4.6" mask="url(#theme-eclipse)"/>
+          <g class="theme__stars"><circle cx="19.6" cy="5" r="1.1"/><circle cx="17.2" cy="1.6" r=".7"/></g>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -35,5 +59,6 @@
       <p style="margin-top:2rem"><a class="btn" href="index.html">Back to the home page</a></p>
     </div>
   </main>
+  <script src="js/main.js" defer></script>
 </body>
 </html>

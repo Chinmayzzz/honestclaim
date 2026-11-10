@@ -35,6 +35,25 @@ The page is built around one image: a settlement letter being audited. An audito
 
 Every text and background pair meets WCAG AA contrast. Verdicts never rely on colour alone: each has an icon and a word.
 
+### Dark theme
+
+The site follows the device's light or dark setting by default. The round switch on the right of the nav bar overrides it, and the choice is remembered on that device (saved in the browser as `hc-theme`). Visitors who have not chosen keep following the device, even if it changes while the page is open.
+
+| Name | Dark value |
+|---|---|
+| Mist (background) | `#0F2329` |
+| Paper | `#132B33` |
+| Ink (text) | `#E6EFEC` |
+| Slate | `#A7BCB8` |
+| Green / deep | `#5CC79D` / `#7FD3AE` |
+| Green wash | `#173D33` |
+| Marigold wash | `#4D3D12` |
+| Line | `#2A4850` |
+
+All dark text pairs measure 5.8:1 or higher. The dark values appear twice in `styles.css` (for the device setting and for the switch) and must be kept identical.
+
+The switch is an "eclipse": a shadow slides across the sun to leave a crescent moon, the rays fold away and two marigold stars appear. Page colours ease over in 0.35s. Under "reduce motion" it changes instantly.
+
 ## Type
 
 - **Newsreader** (serif) for headings. It reads like a formal letter.
