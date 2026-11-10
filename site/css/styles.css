@@ -111,7 +111,12 @@ svg { display: block; }
 /* Very small phones: keep brand and button on one line. */
 @media (max-width: 22.49rem) {
   .brand__mark { display: none; }
-  .top .btn--small { padding-inline: .75rem; font-size: .9375rem; }
+  .top .btn--quiet {
+  background: transparent; color: var(--green-deep);
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+.btn--quiet:hover { background: var(--green-wash); }
+.btn--small { padding-inline: .75rem; font-size: .9375rem; }
 }
 
 @media (min-width: 60rem) {
@@ -131,6 +136,11 @@ svg { display: block; }
 }
 .btn:hover { background: var(--green-deep); }
 .btn:active { transform: translateY(1px); }
+.btn--quiet {
+  background: transparent; color: var(--green-deep);
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+.btn--quiet:hover { background: var(--green-wash); }
 .btn--small { min-height: 2.75rem; padding: .5rem 1rem; font-size: 1rem; border-radius: 8px; white-space: nowrap; }
 
 /* ---------- Tick lists ---------- */
