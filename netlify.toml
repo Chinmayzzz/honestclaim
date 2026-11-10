@@ -9,6 +9,8 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    # Pre-launch: keep the site out of search results. Remove this line at launch.
+    X-Robots-Tag = "noindex"
 
 [[headers]]
   for = "/css/*"
