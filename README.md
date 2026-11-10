@@ -30,6 +30,7 @@ HonestClaim helps Indian health insurance policyholders whose claim was short-pa
 honestclaim/
 ├── site/                  # Everything Netlify publishes
 │   ├── index.html         # Landing page
+│   ├── upload.html        # Placeholder until the upload form is built
 │   ├── css/styles.css     # Mobile-first styles and design tokens
 │   ├── js/main.js         # Small enhancements only, no framework
 │   └── assets/            # Images, icons, favicon
@@ -66,6 +67,7 @@ Netlify deploys from the `main` branch and publishes the `site/` folder. Every p
 
 - [Roadmap](docs/roadmap.md): the step-by-step build plan
 - [Decisions](docs/decisions.md): what we decided and why
+- [Design](docs/design.md): colours, type, motion and the research behind them
 
 ## Status
 

@@ -9,10 +9,15 @@
 | 10 Nov 2026 | Documents deleted after 29 days | Enough time to audit, deliver and answer follow-ups, while keeping as little health data as possible. |
 | 10 Nov 2026 | No custom domain yet | Launch on a free `*.netlify.app` subdomain. Buy `honestclaim.in` if traction or Razorpay requires it. |
 | 10 Nov 2026 | Static HTML/CSS/JS, not Next.js | One landing page and one form need no framework. It's faster to ship and easier to change. |
+| 11 Nov 2026 | Design: calm palette, auditor's green and highlighter marigold; Newsreader and Mukta | Based on trend research. Details in [design.md](design.md). |
+| 11 Nov 2026 | Motion in plain CSS, no animation library | Scroll-linked CSS animation now works in all major browsers. Keeps the page fast. |
 
 ## Open items
 
 - Founder name and contact email on the site
+- WhatsApp number and a typical reply time to show on the page
+- Footer disclaimer on the landing page is a draft until the lawyer consult
+- `site/upload.html` is a placeholder until the upload form is built
 - Lawyer consult on third-party representation before the Ombudsman
 - Disclaimer wording and health-data consent text
 - Trademark search (IP India, classes 36 and 45)

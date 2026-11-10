@@ -1,18 +1,359 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HonestClaim: an honest second look at your health claim</title>
-  <meta name="description" content="Health insurance claim short-paid or rejected? Upload your documents and see what may be recoverable, free.">
+  <title>HonestClaim: an honest second look at your health insurance claim</title>
+  <meta name="description" content="Health insurance claim short-paid or rejected? Send us the settlement letter, hospital bill and policy. We check every deduction and tell you what may be recoverable. The estimate is free.">
+  <meta name="theme-color" content="#EEF3F1">
+  <meta property="og:title" content="HonestClaim: an honest second look at your health insurance claim">
+  <meta property="og:description" content="We check every deduction on your health claim and tell you what may be recoverable. Free estimate. ₹299 for the full report and grievance letter.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <main>
-    <h1>HonestClaim</h1>
-    <p>An honest second look at your health insurance claim settlement.</p>
-    <p>Coming soon.</p>
+
+  <!-- Icons used across the page -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" hidden>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4m0 1h11l-2.2 3.5L17 12H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z M14 3v4h4 M10 12h5 M10 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="brand" href="#main" aria-label="HonestClaim home">
+        <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-tick"/></svg></span>
+        <span class="brand__name">HonestClaim</span>
+      </a>
+      <nav class="top__nav" aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#checks">What we check</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#questions">Questions</a>
+      </nav>
+      <a class="btn btn--small" href="#start">Check my claim</a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero__in">
+        <div class="hero__text">
+          <h1>Paid less than your hospital bill? We check every deduction.</h1>
+          <p class="lead">Send us your settlement letter, hospital bill and policy. We go through every deduction and rejection reason, and tell you what may be recoverable and what was fairly cut.</p>
+          <div class="hero__act">
+            <a class="btn" href="#start">Check my claim</a>
+            <p class="hero__price">The estimate is free. <span class="num">₹299</span> only if you want the full report and grievance letter.</p>
+          </div>
+        </div>
+
+        <figure class="hero__fig">
+          <div class="slip" id="slip">
+            <div class="slip__head">
+              <p class="slip__title">Settlement summary</p>
+              <span class="slip__chip">Example</span>
+            </div>
+
+            <div class="slip__line slip__line--total">
+              <span>Final hospital bill</span>
+              <span class="num">₹1,84,300</span>
+            </div>
+
+            <p class="slip__sub">Deductions by the insurer</p>
+            <ul class="slip__rows">
+              <li class="slip__row" data-verdict="valid" style="--i:0">
+                <span class="slip__label">Consumables (gloves, masks, syringes)</span>
+                <span class="slip__amt num">− ₹12,480</span>
+                <span class="slip__verdict"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg><b>Valid.</b> Excluded by the policy</span>
+              </li>
+              <li class="slip__row" data-verdict="challenge" style="--i:1">
+                <span class="slip__label">Room rent proportionate deduction</span>
+                <span class="slip__amt num">− ₹21,600</span>
+                <span class="slip__verdict"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-flag"/></svg><b>Worth challenging.</b> Applied to medicines and tests</span>
+              </li>
+              <li class="slip__row" data-verdict="challenge" style="--i:2">
+                <span class="slip__label">“Reasonable and customary” cut</span>
+                <span class="slip__amt num">− ₹9,750</span>
+                <span class="slip__verdict"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-flag"/></svg><b>Worth challenging.</b> No basis given</span>
+              </li>
+              <li class="slip__row" data-verdict="valid" style="--i:3">
+                <span class="slip__label">Registration and admin charges</span>
+                <span class="slip__amt num">− ₹1,200</span>
+                <span class="slip__verdict"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg><b>Valid.</b> Standard non-payable item</span>
+              </li>
+            </ul>
+
+            <div class="slip__line slip__line--total">
+              <span>Paid by the insurer</span>
+              <span class="num">₹1,39,270</span>
+            </div>
+
+            <div class="slip__result" id="slip-result">
+              <div>
+                <p class="slip__result-label">May be recoverable</p>
+                <p class="slip__result-note">2 of 4 deductions are worth challenging</p>
+              </div>
+              <p class="slip__result-amt num" id="slip-amt" data-value="31350">₹31,350</p>
+            </div>
+          </div>
+          <figcaption class="hero__cap">
+            <span>Illustration only. These figures are an example, not a real claim or a promised result.</span>
+            <button class="replay" type="button" id="slip-replay"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-replay"/></svg>Play again</button>
+          </figcaption>
+        </figure>
+
+        <ul class="ticks ticks--row hero__ticks">
+          <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>No payment to find out</li>
+          <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>Documents stored in India</li>
+          <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>Deleted after 29 days</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="band band--paper" id="how">
+      <div class="wrap split">
+        <div class="split__head">
+          <h2>How it works</h2>
+          <p>Four steps. You stay in control at each one, and you pay nothing until you have seen the estimate.</p>
+        </div>
+        <div class="steps">
+          <span class="steps__rail" aria-hidden="true"><span class="steps__fill"></span></span>
+          <ol class="steps__list">
+            <li class="step">
+              <span class="step__n num" aria-hidden="true">1</span>
+              <div>
+                <h3>Send three documents</h3>
+                <p>The settlement or rejection letter, the final hospital bill and your policy document. Clear phone photos or PDFs both work.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__n num" aria-hidden="true">2</span>
+              <div>
+                <h3>We audit every deduction</h3>
+                <p>Each line the insurer cut is checked against your policy wording and IRDAI’s rules. Nothing is skipped because it looks small.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__n num" aria-hidden="true">3</span>
+              <div>
+                <h3>You get a free estimate on WhatsApp</h3>
+                <p>We tell you how much may be recoverable, which deductions are worth challenging, and which ones are valid.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__n num" aria-hidden="true">4</span>
+              <div>
+                <h3>If it is worth pursuing, get the full report</h3>
+                <p>For ₹299 you receive a line-by-line report and a grievance letter in your name, ready to send to the insurer. You file it yourself.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- What we check -->
+    <section class="band" id="checks">
+      <div class="wrap split">
+        <div class="split__head">
+          <h2>Every line the insurer cut</h2>
+          <p>Settlement letters use terms most people never see until a claim. These are the ones we examine.</p>
+        </div>
+        <dl class="ledger">
+          <div class="ledger__row">
+            <dt>Non-payable items</dt>
+            <dd>Gloves, masks, admission kits and similar items. Many are fairly excluded. Some get added to this list when they should have been paid.</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>Room rent proportionate deduction</dt>
+            <dd>If your room cost more than your policy limit, other charges are cut in the same proportion. That cut generally should not touch medicines, implants or diagnostic tests.</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>Co-pay and deductible</dt>
+            <dd>We check the percentage and the amount against your policy schedule, and whether it was applied at the right stage of the calculation.</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>Sub-limits</dt>
+            <dd>Caps on specific treatments or charges. We confirm the cap exists in your policy and applies to your treatment.</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>“Reasonable and customary” cuts</dt>
+            <dd>The insurer says the hospital charged too much. We look at whether they explained what the figure is based on.</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>Rejection reasons</dt>
+            <dd>Pre-existing disease, waiting period, non-disclosure, or “hospitalisation not required”. We read the reason against your policy wording and your medical papers.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Honest by design -->
+    <section class="band band--ink" id="honest">
+      <div class="wrap">
+        <h2>Honest, including when the insurer is right</h2>
+        <div class="vows">
+          <div class="vow">
+            <h3>If a deduction is valid, we say so</h3>
+            <p>Some cuts are fair. We would rather tell you that now than sell you a letter that will not work.</p>
+          </div>
+          <div class="vow">
+            <h3>You file in your own name</h3>
+            <p>We prepare the report and the letter. You send them. We do not speak to the insurer on your behalf.</p>
+          </div>
+          <div class="vow">
+            <h3>No promises about the outcome</h3>
+            <p>The insurer, or the Ombudsman, decides. Our part is making sure your case is stated correctly and completely.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="band" id="pricing">
+      <div class="wrap">
+        <div class="measure">
+          <h2>Free to find out. A flat fee if you go ahead.</h2>
+          <p>We do not take a share of what you recover.</p>
+        </div>
+        <div class="receipt">
+          <div class="receipt__part">
+            <h3>Estimate</h3>
+            <p class="receipt__price num">Free</p>
+            <ul class="ticks">
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>All three documents reviewed</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>The amount that may be recoverable</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>Which deductions are valid</li>
+            </ul>
+          </div>
+          <div class="receipt__part">
+            <h3>Full report and grievance letter</h3>
+            <p class="receipt__price num">₹299 <span>one time</span></p>
+            <ul class="ticks">
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>Line-by-line reasoning for each deduction</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>A grievance letter in your name, ready to send</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>What to do next if the insurer does not respond</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy -->
+    <section class="band band--paper" id="privacy">
+      <div class="wrap split">
+        <div class="split__head">
+          <h2>Your medical papers stay private</h2>
+          <p>Hospital bills say a lot about a person. We keep them only as long as the audit needs.</p>
+        </div>
+        <div>
+          <div class="days" aria-hidden="true">
+            <div class="days__ticks">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <span class="days__veil"></span>
+            </div>
+            <div class="days__ends"><span>Day 1: you upload</span><span>Day 29: deleted</span></div>
+          </div>
+          <dl class="ledger ledger--tight">
+            <div class="ledger__row">
+              <dt>Deleted after 29 days</dt>
+              <dd>Your documents are removed automatically 29 days after you upload them.</dd>
+            </div>
+            <div class="ledger__row">
+              <dt>Stored in India</dt>
+              <dd>Files are kept in private storage in Mumbai. There are no public links to them.</dd>
+            </div>
+            <div class="ledger__row">
+              <dt>Used for one purpose</dt>
+              <dd>We use your documents only to audit your claim. We do not sell or share them.</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="band" id="questions">
+      <div class="wrap split">
+        <div class="split__head">
+          <h2>Questions people ask</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Is the estimate really free?</summary>
+            <p>Yes. You pay only if you decide you want the full report and the grievance letter.</p>
+          </details>
+          <details>
+            <summary>What if all my deductions turn out to be valid?</summary>
+            <p>We tell you so, explain why, and you pay nothing.</p>
+          </details>
+          <details>
+            <summary>Will you file the complaint for me?</summary>
+            <p>No. We prepare the letter in your name and explain where to send it. You file it yourself, first with the insurer’s grievance officer and then, if needed, through IRDAI’s Bima Bharosa portal or the Insurance Ombudsman.</p>
+          </details>
+          <details>
+            <summary>Can you guarantee I will get the money back?</summary>
+            <p>No one can. The decision rests with the insurer or the Ombudsman. We make sure your case is accurate, complete and clearly argued.</p>
+          </details>
+          <details>
+            <summary>Which claims can you look at?</summary>
+            <p>Health insurance claims on policies issued in India, cashless or reimbursement, where the insurer paid less than the bill or rejected the claim.</p>
+          </details>
+          <details>
+            <summary>My claim was settled months ago. Is it too late?</summary>
+            <p>There are time limits for complaints, so sooner is better. Send the documents and we will tell you where you stand.</p>
+          </details>
+          <details>
+            <summary>Who looks at my documents?</summary>
+            <p>A person audits every claim. We use AI tools to help read the documents, and a person checks every figure before anything is sent to you.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Start -->
+    <section class="band band--wash" id="start">
+      <div class="wrap split">
+        <div class="split__head">
+          <h2>Keep these three documents ready</h2>
+          <p>Photos from your phone are fine, as long as every page is readable.</p>
+        </div>
+        <div>
+          <ul class="docs">
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-doc"/></svg><div><b>Settlement or rejection letter</b><span>From the insurer or the TPA, showing what was paid and what was cut.</span></div></li>
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-doc"/></svg><div><b>Final hospital bill</b><span>The detailed bill with the item-wise break-up, not only the summary page.</span></div></li>
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-doc"/></svg><div><b>Policy document</b><span>The full policy wording along with the schedule.</span></div></li>
+          </ul>
+          <a class="btn" href="upload.html">Upload documents</a>
+        </div>
+      </div>
+    </section>
+
   </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <a class="brand brand--light" href="#main" aria-label="HonestClaim home">
+        <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-tick"/></svg></span>
+        <span class="brand__name">HonestClaim</span>
+      </a>
+      <p class="foot__note">HonestClaim is not an insurer, an insurance intermediary, a TPA or a law firm. We review your documents and share our assessment. You file any grievance in your own name, and we do not guarantee any outcome.</p>
+      <p class="foot__copy">© 2026 HonestClaim</p>
+    </div>
+  </footer>
+
   <script src="js/main.js" defer></script>
 </body>
 </html>

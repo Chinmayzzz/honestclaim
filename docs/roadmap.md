@@ -5,7 +5,7 @@ Each step ends with something that works. The site is built mobile-first through
 ## 1. Repo and skeleton ✅
 README, folder structure, Netlify config, env template, decisions log.
 
-## 2. Landing page copy
+## 2. Landing page copy ✅
 Write the words before the design. Sections:
 1. **Hero:** the problem in one line, the promise ("see what's recoverable, free"), one button.
 2. **How it works:** upload → we audit → free estimate on WhatsApp → ₹299 for the full report and letter.
@@ -16,12 +16,13 @@ Write the words before the design. Sections:
 7. **FAQ.**
 8. **Footer:** disclaimer, privacy, terms, refund policy, WhatsApp.
 
-## 3. Design system and layout
+## 3. Design system and layout ✅
+See [design.md](design.md).
 - Design tokens in CSS custom properties: colours, type scale, spacing, radius.
-- Mobile layout first (360 px), then breakpoints at 768 px (tablet) and 1024 px (desktop).
+- Mobile layout first (360 px), then breakpoints at 44rem (tablet) and 60rem (desktop).
 - Fluid type with `clamp()`, tap targets of at least 44 px, and AA colour contrast.
 
-## 4. Build the landing page
+## 4. Build the landing page ✅ (first version, awaiting review)
 - Semantic HTML, one CSS file, almost no JS.
 - Test after every section on a narrow viewport, then wider ones.
 - Lighthouse target: 95+ on performance and accessibility, on mobile.

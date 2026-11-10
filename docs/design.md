@@ -1,0 +1,57 @@
+# Design
+
+The landing page should feel calm, formal and kind to someone who has just come out of a hospital stay and a short-paid claim.
+
+## Idea
+
+The page is built around one image: a settlement letter being audited. An auditor's green tick marks what is valid, and a highlighter marks what is worth challenging. The hero shows exactly that on an example claim, so a visitor understands the service before reading a paragraph.
+
+## What the research said (November 2026)
+
+- **Calm design** is the current direction for finance and health sites: neutral tones with accent highlights, generous spacing, one clear action per screen.
+- **Motion should explain, not decorate.** Keep to one main animation, respect "reduce motion", avoid autoplay video and scroll-jacking.
+- **Show real money early.** Prices and example figures belong at the top of the page.
+- **Scroll-linked CSS animation** is now supported in all major browsers, so no animation library is needed.
+- **Mobile first.** Most visitors arrive on a phone.
+
+## Colour
+
+| Name | Value | Use |
+|---|---|---|
+| Mist | `#EEF3F1` | Page background |
+| Paper | `#FCFDFC` | Documents, light bands |
+| Ink | `#14323A` | Text, dark band, footer |
+| Slate | `#4A6169` | Secondary text |
+| Auditor green | `#1F7A5C` (deep `#175E47`) | Buttons, "valid" |
+| Marigold | `#F2C14E` (wash `#FBEBC0`) | Highlighter, "worth challenging" |
+
+Every text and background pair meets WCAG AA contrast. Verdicts never rely on colour alone: each has an icon and a word.
+
+## Type
+
+- **Newsreader** (serif) for headings. It reads like a formal letter.
+- **Mukta** (sans, by Ek Type, Mumbai) for body text and all figures. It is highly legible on Indian phones and includes the ₹ sign.
+- Body text is 18px with a 1.6 line height.
+
+## Motion
+
+| Where | What | Trigger |
+|---|---|---|
+| Hero | The example settlement is read line by line; verdicts appear; the recoverable amount counts up | Once, when the slip is on screen. "Play again" replays it |
+| How it works | The rail fills and step numbers light up | Scroll position |
+| Privacy | The 29-day strip fills | Scroll position |
+| Questions | Answers open smoothly | Tap |
+
+With "reduce motion" switched on, or without JavaScript, the page shows the finished state and nothing moves.
+
+## Breakpoints
+
+- Base: 360px phones (checked down to 320px)
+- `44rem`: tablet (two-column ledger and pricing)
+- `60rem`: desktop (two-column hero and sections, navigation links)
+
+## Rules for copy
+
+- Plain words. No outcome promises. Say when the insurer is right.
+- The hero example is always labelled as an example.
+- One name per action: "Check my claim" leads to "Upload documents".
