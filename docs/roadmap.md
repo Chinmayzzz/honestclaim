@@ -1,5 +1,7 @@
 # Roadmap
 
+Live site: https://honestclaim.netlify.app (deploys automatically from `main`; hidden from search engines until launch).
+
 Each step ends with something that works. The site is built mobile-first throughout, because most visitors will arrive from WhatsApp on a phone.
 
 ## 1. Repo and skeleton ✅

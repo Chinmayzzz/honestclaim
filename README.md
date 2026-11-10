@@ -61,7 +61,9 @@ Copy `.env.example` to `.env` and fill in the values. Set the same values in the
 
 ## Deployment
 
-Netlify deploys from the `main` branch and publishes the `site/` folder. Every pull request gets a preview URL.
+Live at **https://honestclaim.netlify.app**. Netlify deploys automatically from the `main` branch and publishes the `site/` folder. Every pull request gets a preview URL.
+
+Until launch, `netlify.toml` sends `X-Robots-Tag: noindex` so search engines don't list the site. Remove that line at launch.
 
 ## Docs
 
