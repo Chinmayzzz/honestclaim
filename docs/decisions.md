@@ -11,6 +11,8 @@
 | 10 Nov 2026 | Static HTML/CSS/JS, not Next.js | One landing page and one form need no framework. It's faster to ship and easier to change. |
 | 11 Nov 2026 | Design: calm palette, auditor's green and highlighter marigold; Newsreader and Mukta | Based on trend research. Details in [design.md](design.md). |
 | 11 Nov 2026 | Motion in plain CSS, no animation library | Scroll-linked CSS animation now works in all major browsers. Keeps the page fast. |
+| 11 Nov 2026 | Logo: Highlighted H | Chosen from four concepts. Distinctive as an app icon and ties to the audit's highlighter. |
+| 11 Nov 2026 | Only the nav bar says "Check my claim"; the hero button is "See how it works" | Avoid two identical buttons on one screen. The nav button is sticky, so it is always visible. |
 
 ## Open items
 

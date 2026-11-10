@@ -14,6 +14,14 @@ The page is built around one image: a settlement letter being audited. An audito
 - **Scroll-linked CSS animation** is now supported in all major browsers, so no animation library is needed.
 - **Mobile first.** Most visitors arrive on a phone.
 
+## Logo
+
+**Highlighted H** (chosen 11 Nov 2026): a white H on a green rounded tile, with a marigold highlighter stroke as its crossbar. The highlighter is the same mark the audit uses for "worth challenging".
+
+- Source: the `i-logo` symbol in `site/index.html`, and `site/assets/favicon.svg`
+- Colours: tile `#1F7A5C`, letter `#FCFDFC`, highlighter `#F2C14E`
+- Always shown with the wordmark "HonestClaim" in Newsreader, except as the browser-tab icon
+
 ## Colour
 
 | Name | Value | Use |
