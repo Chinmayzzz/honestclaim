@@ -188,9 +188,9 @@ svg { display: block; }
   transform-origin: top center;
   transform: rotateX(42deg) rotateZ(-9deg);
 }
-.bill-shadow { left: 50px; top: 40px; height: 1000px; background: rgba(14, 27, 61, .25); filter: blur(40px); }
+.bill-shadow { left: 50px; top: 40px; height: 720px; background: rgba(14, 27, 61, .25); filter: blur(40px); }
 .bill {
-  padding: 52px 52px 320px 76px;
+  padding: 52px 52px 96px 76px;
   background: var(--paper); color: var(--paper-ink);
   border: 1px solid var(--paper-line);
 }
@@ -221,7 +221,8 @@ svg { display: block; }
   .hero { min-height: 53rem; }
   .hero__in { grid-template-columns: minmax(0, 36rem) minmax(0, 1fr); gap: 1rem; }
   .hero__stage { height: 40rem; }
-  .bill-scene { left: 0; top: -1.5rem; transform: scale(.9); }
+  /* --fit is set by js/main.js so the whole bill fits the space beside the text. */
+  .bill-scene { left: 0; top: 1rem; transform: scale(var(--fit, .74)); }
   .hero__cap { position: absolute; left: 0; right: 0; bottom: 0; }
 }
 
@@ -406,8 +407,8 @@ svg { display: block; }
   .bill, .bill-shadow { transition: transform .6s cubic-bezier(.2, .8, .3, 1); }
   .bill-scene { animation: bill-float 7s ease-in-out infinite; }
   @keyframes bill-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
-  .hero__stage:hover .bill { transform: rotateX(30deg) rotateZ(-5deg) translateZ(70px); }
-  .hero__stage:hover .bill-shadow { transform: rotateX(30deg) rotateZ(-5deg) translate(30px, 40px); }
+  .hero__stage:hover .bill { transform: rotateX(20deg) rotateZ(-3deg) translateZ(30px); }
+  .hero__stage:hover .bill-shadow { transform: rotateX(20deg) rotateZ(-3deg) translate(24px, 30px); }
 
   .theme__body, .theme__rays, .theme__shadow, .theme__stars {
     transition: transform .5s cubic-bezier(.5, 0, .2, 1), opacity .35s ease, fill .35s ease, stroke-width .35s ease;

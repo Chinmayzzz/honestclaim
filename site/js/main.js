@@ -82,6 +82,23 @@
   });
 })();
 
+// ---------- Hero bill: fit the space beside the text ----------
+(function () {
+  'use strict';
+
+  var stage = document.querySelector('.hero__stage');
+  var scene = document.querySelector('.bill-scene');
+  if (!stage || !scene) return;
+
+  function fit() {
+    // The tilted sheet needs about 930px of width at full size.
+    var room = window.innerWidth - stage.getBoundingClientRect().left - 24;
+    scene.style.setProperty('--fit', Math.max(0.5, Math.min(1, room / 930)).toFixed(3));
+  }
+  window.addEventListener('resize', fit);
+  fit();
+})();
+
 // ---------- Flip cards ----------
 // Hover flips them on a laptop (CSS). A tap, click or key press toggles them.
 (function () {
