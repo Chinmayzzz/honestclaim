@@ -12,7 +12,14 @@
     # Pre-launch: keep the site out of search results. Remove this line at launch.
     X-Robots-Tag = "noindex"
 
+# CSS and JS file names don't change between releases, so browsers must check
+# for a new version on each visit (Netlify answers quickly if nothing changed).
 [[headers]]
   for = "/css/*"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
