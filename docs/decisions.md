@@ -14,6 +14,9 @@
 | 11 Nov 2026 | Logo: Highlighted H | Chosen from four concepts. Distinctive as an app icon and ties to the audit's highlighter. |
 | 11 Nov 2026 | Only the nav bar says "Check my claim"; the hero button is "See how it works" | Avoid two identical buttons on one screen. The nav button is sticky, so it is always visible. |
 | 11 Nov 2026 | Light and dark themes, defaulting to the device setting, with a switch in the nav bar | Many visitors use dark mode at night; a saved choice beats forcing one look. |
+| 13 Nov 2026 | Redesign: "the marked-up bill" (navy, highlighter yellow, Bricolage Grotesque), chosen from five 3D hero directions | Shows the service at a glance; the bill running off the screen invites scrolling. |
+| 13 Nov 2026 | Cursor glow and 3D sections across the whole page; flip cards for "What we check" | Owner's request for an interactive, modern feel. |
+| 13 Nov 2026 | Laptop-first for now; phones get a simplified single-column layout | Full phone and tablet design comes next. |
 
 ## Open items
 
