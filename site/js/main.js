@@ -45,8 +45,7 @@
 })();
 
 // ---------- Cursor glow and tilt ----------
-// Sets --gx/--gy (viewport px) for the highlighter glow in the page background,
-// and --tx/--ty (-1 to 1) for the hero bill and the document stack.
+// Sets --gx/--gy (viewport px) for the highlighter glow in the page background.
 (function () {
   'use strict';
 
@@ -57,10 +56,6 @@
     queued = false;
     root.style.setProperty('--gx', x + 'px');
     root.style.setProperty('--gy', y + 'px');
-    if (!calm) {
-      root.style.setProperty('--tx', ((x / window.innerWidth) * 2 - 1).toFixed(3));
-      root.style.setProperty('--ty', ((y / window.innerHeight) * 2 - 1).toFixed(3));
-    }
   }
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -97,6 +92,88 @@
       card.setAttribute('aria-pressed', card.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
     });
   });
+})();
+
+// ---------- Steps: pop up when the section scrolls into view ----------
+(function () {
+  'use strict';
+
+  var steps = document.querySelector('.steps');
+  if (!steps) return;
+  if (!('IntersectionObserver' in window)) { steps.classList.add('is-in', 'is-ready'); return; }
+
+  var seen = new IntersectionObserver(function (entries) {
+    if (!entries[0].isIntersecting) return;
+    steps.classList.add('is-in');
+    // After the entrance, drop the stagger so hover responds at once.
+    setTimeout(function () { steps.classList.add('is-ready'); }, 900);
+    seen.disconnect();
+  }, { threshold: 0.3 });
+  seen.observe(steps);
+})();
+
+// ---------- Document stack ----------
+// Clicking the stack sends the top document over and under the others.
+// Clicking a document's name on the left brings that document to the top.
+(function () {
+  'use strict';
+
+  var stack = document.querySelector('.stack');
+  var buttons = document.querySelectorAll('.doc');
+  if (!stack || !buttons.length) return;
+
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var order = Array.prototype.slice.call(stack.querySelectorAll('.sheet')); // bottom to top
+  var busy = false, wanted = null;
+
+  function top() { return order[order.length - 1]; }
+
+  function place() {
+    order.forEach(function (sheet, i) { sheet.style.setProperty('--i', i); });
+    var name = top().getAttribute('data-doc');
+    buttons.forEach(function (b) {
+      b.parentNode.classList.toggle('is-active', b.getAttribute('data-doc') === name);
+    });
+  }
+
+  function turn() {
+    if (busy) return;
+    var sheet = order.pop();
+    order.unshift(sheet);
+
+    function done() {
+      sheet.classList.remove('is-flipping');
+      busy = false;
+      if (wanted && top().getAttribute('data-doc') !== wanted) turn(); else wanted = null;
+    }
+
+    var visible = stack.offsetParent !== null;
+    if (calm || !visible) { place(); done(); return; }
+
+    busy = true;
+    sheet.classList.add('is-flipping');
+    // The others rise while the flipped sheet travels; it lands at the bottom.
+    order.forEach(function (s, i) { if (s !== sheet) s.style.setProperty('--i', i); });
+    sheet.addEventListener('animationend', function () {
+      place();
+      done();
+    }, { once: true });
+    var name = top().getAttribute('data-doc');
+    buttons.forEach(function (b) {
+      b.parentNode.classList.toggle('is-active', b.getAttribute('data-doc') === name);
+    });
+  }
+
+  stack.addEventListener('click', function () { wanted = null; turn(); });
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var name = b.getAttribute('data-doc');
+      if (top().getAttribute('data-doc') === name && !busy) return;
+      wanted = name;
+      turn();
+    });
+  });
+  place();
 })();
 
 // ---------- Scroll-linked effects ----------

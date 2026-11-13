@@ -34,12 +34,13 @@ Highlighted H: white H on a navy tile with a yellow highlighter crossbar (`i-log
 | Where | What |
 |---|---|
 | Whole page | A highlighter glow follows the cursor in the background |
-| Hero | The bill lies in perspective, tilts with the cursor, and is marked up in a loop |
-| How it works | Four cards on a curve; the hovered card comes forward |
+| Hero | The bill lies in perspective and floats gently. Its highlights, notes and ticks appear together as the page loads. It lifts toward you on hover |
+| How it works | Four cards on a curve. They pop up in turn as the section scrolls in, and the hovered card comes well forward |
 | What we check | Flip cards: "The insurer says" / "We check". Hover on laptop, tap or key press elsewhere |
-| Honest band, pricing | Cards and the receipt lean toward the cursor |
+| Honest band | Cards lean toward the cursor |
+| Pricing | The receipt stays still, with a yellow edge and highlighted prices |
 | Privacy | 29 day-pages stand up as you scroll |
-| Start | The three documents open as a 3D stack |
+| Start | The three documents sit in a 3D stack. Clicking the stack turns the top document over and under; clicking a document's name on the left brings it to the top |
 
 With "reduce motion" on, or without JavaScript, the page shows the finished state and nothing moves. The cursor glow, tilt and scroll effects are in `js/main.js`.
 

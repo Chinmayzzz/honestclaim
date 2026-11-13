@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=3">
+  <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
 
@@ -206,8 +206,8 @@
           <h2>Free to find out. A flat fee if you go ahead.</h2>
           <p>We do not take a share of what you recover.</p>
         </div>
-        <div class="receipt-scene">
-          <div class="receipt" data-tilt>
+        <div>
+          <div class="receipt">
             <div class="receipt__part">
               <h3>Estimate</h3>
               <p class="receipt__price">Free</p>
@@ -277,18 +277,19 @@
           <h2>Keep these three documents ready</h2>
           <p class="start__lead">Photos from your phone are fine, as long as every page is readable.</p>
           <ol class="docs">
-            <li><b>Settlement or rejection letter</b><span>From the insurer or the TPA, showing what was paid and what was cut.</span></li>
-            <li><b>Final hospital bill</b><span>The detailed bill with the item-wise break-up, not only the summary page.</span></li>
-            <li><b>Policy document</b><span>The full policy wording along with the schedule.</span></li>
+            <li class="is-active"><button class="doc" type="button" data-doc="letter"><b>Settlement or rejection letter</b><span>From the insurer or the TPA, showing what was paid and what was cut.</span></button></li>
+            <li><button class="doc" type="button" data-doc="bill"><b>Final hospital bill</b><span>The detailed bill with the item-wise break-up, not only the summary page.</span></button></li>
+            <li><button class="doc" type="button" data-doc="policy"><b>Policy document</b><span>The full policy wording along with the schedule.</span></button></li>
           </ol>
           <a class="btn" href="upload.html">Upload documents</a>
         </div>
         <div class="stack-scene" aria-hidden="true">
           <div class="stack">
-            <div class="sheet sheet--1"><b>Policy document</b><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="sheet sheet--2"><b>Final hospital bill</b><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="sheet sheet--3"><b>Settlement letter</b><i></i><i class="hl"></i><i></i><i class="hl"></i><i></i></div>
+            <div class="sheet sheet--1" data-doc="policy"><b>Policy document</b><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="sheet sheet--2" data-doc="bill"><b>Final hospital bill</b><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="sheet sheet--3" data-doc="letter"><b>Settlement letter</b><i></i><i class="hl"></i><i></i><i class="hl"></i><i></i></div>
           </div>
+          <p class="stack__hint">Click the stack to turn to the next document</p>
         </div>
       </div>
     </section>
@@ -306,6 +307,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=3" defer></script>
+  <script src="js/main.js?v=4" defer></script>
 </body>
 </html>

@@ -31,8 +31,8 @@
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --band: clamp(4rem, 8vw, 7rem);
 
-  /* Pointer position, set by js/main.js. gx/gy in viewport px, tx/ty from -1 to 1. */
-  --gx: 72vw; --gy: 34vh; --tx: 0; --ty: 0;
+  /* Pointer position in viewport px, set by js/main.js. */
+  --gx: 72vw; --gy: 34vh;
   color-scheme: light;
 }
 
@@ -186,7 +186,7 @@ svg { display: block; }
 .bill, .bill-shadow {
   position: absolute; left: 30px; top: 0; width: 720px;
   transform-origin: top center;
-  transform: rotateX(calc(42deg + var(--ty) * -5deg)) rotateZ(calc(-9deg + var(--tx) * 3deg));
+  transform: rotateX(42deg) rotateZ(-9deg);
 }
 .bill-shadow { left: 50px; top: 40px; height: 1000px; background: rgba(14, 27, 61, .25); filter: blur(40px); }
 .bill {
@@ -242,12 +242,13 @@ svg { display: block; }
 
 @media (min-width: 60rem) {
   .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); perspective: 1400px; }
-  .step { transition: transform .35s ease, box-shadow .35s ease; }
+  .step { transition: transform .4s cubic-bezier(.2, 1.3, .4, 1), box-shadow .3s ease, opacity .3s ease; }
   .step:nth-child(1) { transform: rotateY(16deg) translateZ(-10px); }
   .step:nth-child(2) { transform: rotateY(6deg) translateZ(-34px); }
   .step:nth-child(3) { transform: rotateY(-6deg) translateZ(-34px); }
   .step:nth-child(4) { transform: rotateY(-16deg) translateZ(-10px); }
-  .step:hover { transform: rotateY(0deg) translateZ(40px); box-shadow: 10px 10px 0 var(--edge); z-index: 2; }
+  .step:hover { transform: rotateY(0deg) translateY(-22px) translateZ(170px); box-shadow: 16px 20px 0 var(--edge); z-index: 2; }
+  .steps:hover .step:not(:hover) { opacity: .55; }
 }
 
 /* ---------- Flip cards ---------- */
@@ -300,17 +301,14 @@ svg { display: block; }
 @media (min-width: 60rem) { .vows { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }
 
 /* ---------- Receipt (pricing) ---------- */
-.receipt-scene { perspective: 1400px; }
 .receipt {
   background: var(--paper); color: var(--paper-ink);
-  border: 1px solid var(--paper-line);
-  box-shadow: 10px 10px 0 var(--edge);
-  transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -10deg)) rotateZ(-1.5deg);
-  transition: transform .3s ease-out;
+  border: 2px solid var(--paper-ink);
+  box-shadow: 12px 12px 0 var(--mark);
 }
 .receipt__part { padding: 2rem 2rem 2.25rem; }
 .receipt__part + .receipt__part { border-top: 2px dashed var(--paper-line); }
-.receipt__price { margin: .25rem 0 1.25rem; font-size: 3.75rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
+.receipt__price { display: table; margin: .35rem 0 1.25rem; padding: 0 .12em; background: linear-gradient(transparent 46%, var(--mark) 46%, var(--mark) 90%, transparent 90%); font-size: 3.75rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
 .receipt__price span { font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--paper-soft); }
 .ticks { display: grid; gap: .55rem; color: var(--paper-soft); }
 .ticks li { display: grid; grid-template-columns: 1.25rem 1fr; gap: .6rem; }
@@ -351,38 +349,45 @@ svg { display: block; }
 
 /* ---------- Start: the three documents ---------- */
 .start__lead { margin-top: 1.1rem; font-size: 1.25rem; color: var(--soft); }
-.docs { margin: 2rem 0 2.25rem; display: grid; gap: 1.1rem; counter-reset: doc; }
-.docs li { counter-increment: doc; display: grid; grid-template-columns: 2.25rem 1fr; column-gap: .9rem; }
+.docs { margin: 2rem 0 2.25rem; display: grid; gap: .5rem; counter-reset: doc; }
+.docs li { counter-increment: doc; display: grid; grid-template-columns: 2.25rem 1fr; column-gap: .9rem; align-items: start; }
 .docs li::before {
-  content: counter(doc); grid-row: span 2; align-self: start;
+  content: counter(doc); margin-top: .7rem;
   width: 2.25rem; height: 2.25rem; display: grid; place-items: center;
-  font-weight: 800; background: var(--mark); color: #0E1B3D; border-radius: 4px;
+  font-weight: 800; background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: 4px;
 }
-.docs b { font-weight: 700; }
-.docs span { grid-column: 2; color: var(--soft); }
+.docs li.is-active::before { background: var(--mark); color: #0E1B3D; border-color: var(--mark); }
+.doc {
+  display: block; width: 100%; padding: .6rem .75rem; margin-left: -.75rem;
+  background: none; border: 0; border-radius: 6px; cursor: pointer;
+  font: inherit; color: inherit; text-align: left;
+}
+.doc:hover b { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 4px; text-underline-offset: .25em; }
+.doc b { display: block; font-weight: 700; }
+.doc span { display: block; color: var(--soft); }
 
 .stack-scene { display: none; }
 @media (min-width: 60rem) {
   .stack-scene { display: block; position: relative; height: 34rem; }
   .stack {
-    position: absolute; left: 50%; top: 9rem; width: 20rem; height: 25rem; margin-left: -10rem;
-    transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(calc(-34deg + var(--tx) * 6deg));
-    --s: 1;
+    position: absolute; left: 50%; top: 9rem; width: 20rem; height: 25rem; margin-left: -12rem;
+    transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-34deg);
+    cursor: pointer; --s: 1;
   }
   .sheet {
     position: absolute; inset: 0; padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem;
     background: var(--paper); color: var(--paper-ink); border: 1px solid var(--paper-line);
     box-shadow: 0 0 2.5rem rgba(14, 27, 61, .18);
+    transform: translateZ(calc(var(--s) * var(--i, 0) * 70px));
     transition: transform .5s ease;
   }
   .sheet b { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; padding-bottom: .75rem; border-bottom: 3px solid var(--paper-ink); }
   .sheet i { height: .625rem; width: 86%; background: var(--paper-line); border-radius: 2px; }
   .sheet i:nth-of-type(2n) { width: 68%; }
   .sheet i.hl { background: var(--mark); }
-  .sheet--1 { transform: translateZ(0); }
-  .sheet--2 { transform: translateZ(calc(var(--s) * 70px)); }
-  .sheet--3 { transform: translateZ(calc(var(--s) * 140px)); }
-  .stack-scene:hover .stack { --s: 1.7; }
+  .sheet--2 { --i: 1; }
+  .sheet--3 { --i: 2; }
+  .stack__hint { position: absolute; left: 0; right: 0; bottom: 1rem; text-align: center; font-size: .9375rem; color: var(--soft); }
 }
 
 /* ---------- Footer ---------- */
@@ -397,7 +402,12 @@ svg { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 
-  .bill, .bill-shadow, .stack { transition: transform .35s ease-out; }
+  /* Hero: the bill floats gently and lifts toward you on hover. */
+  .bill, .bill-shadow { transition: transform .6s cubic-bezier(.2, .8, .3, 1); }
+  .bill-scene { animation: bill-float 7s ease-in-out infinite; }
+  @keyframes bill-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+  .hero__stage:hover .bill { transform: rotateX(30deg) rotateZ(-5deg) translateZ(70px); }
+  .hero__stage:hover .bill-shadow { transform: rotateX(30deg) rotateZ(-5deg) translate(30px, 40px); }
 
   .theme__body, .theme__rays, .theme__shadow, .theme__stars {
     transition: transform .5s cubic-bezier(.5, 0, .2, 1), opacity .35s ease, fill .35s ease, stroke-width .35s ease;
@@ -405,23 +415,35 @@ svg { display: block; }
   .theme__stars { transition-delay: .15s; }
   .theme-fade, .theme-fade * { transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease !important; }
 
-  /* Hero: the bill is marked up in a loop. */
-  .bill__row.m1::before { animation: mark1 11s ease-in-out infinite; }
-  .bill__row.m2::before { animation: mark2 11s ease-in-out infinite; }
-  .bill__note.n1 { animation: note1 11s ease-in-out infinite; }
-  .bill__note.n2 { animation: note2 11s ease-in-out infinite; }
-  .bill__tick { animation: tick 11s ease-in-out infinite; }
-  @keyframes mark1 { 0%, 10% { transform: scaleX(0); opacity: 1; } 20%, 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-  @keyframes mark2 { 0%, 30% { transform: scaleX(0); opacity: 1; } 40%, 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-  @keyframes note1 { 0%, 20% { opacity: 0; } 26%, 90% { opacity: 1; } 100% { opacity: 0; } }
-  @keyframes note2 { 0%, 40% { opacity: 0; } 46%, 90% { opacity: 1; } 100% { opacity: 0; } }
-  @keyframes tick { 0%, 54% { opacity: 0; transform: scale(.4); } 60%, 90% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+  /* Hero: the bill is marked up once, all together, as the page loads. */
+  .bill__row.is-marked::before { animation: mark .55s cubic-bezier(.3, .8, .3, 1) .35s both; }
+  .bill__note { animation: note .3s ease-out .8s both; }
+  .bill__tick { animation: tick .35s cubic-bezier(.3, 1.6, .5, 1) .8s both; }
+  @keyframes mark { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes note { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tick { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+
+  /* Steps: the cards pop up in turn when the section scrolls into view. */
+  @media (min-width: 60rem) {
+    .js .steps:not(.is-in) .step { opacity: 0; transform: translateY(90px) translateZ(-200px) rotateX(-25deg); }
+    .steps.is-in .step:nth-child(2) { transition-delay: .08s; }
+    .steps.is-in .step:nth-child(3) { transition-delay: .16s; }
+    .steps.is-in .step:nth-child(4) { transition-delay: .24s; }
+    .steps.is-ready .step { transition-delay: 0s !important; }
+  }
 
   /* Days: each page stands up when the script marks it .on. */
   .js .days__ticks i { transform: rotateX(88deg); opacity: .25; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1), opacity .3s ease; }
   .js .days__ticks i.on { transform: rotateX(0deg); opacity: 1; }
 
-  /* Start: the stack opens as it scrolls into view (--s set by the script). */
+  /* Start: the stack opens as it scrolls into view (--open set by the script).
+     A click sends the top sheet over and under the others. */
   .js .stack { --s: var(--open, 0.15); }
-  .js .stack-scene:hover .stack { --s: 1.7; }
+  .sheet.is-flipping { animation: sheet-flip .9s cubic-bezier(.5, 0, .3, 1) both; z-index: 1; }
+  @keyframes sheet-flip {
+    0%   { transform: translate3d(0, 0, 140px) rotateY(0deg); }
+    40%  { transform: translate3d(118%, 0, 210px) rotateY(180deg); }
+    65%  { transform: translate3d(118%, 0, 0px) rotateY(360deg); }
+    100% { transform: translate3d(0, 0, 0px) rotateY(360deg); }
+  }
 }
