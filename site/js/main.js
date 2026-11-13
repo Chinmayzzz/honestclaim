@@ -55,6 +55,92 @@
   show(current());
 })();
 
+// ---------- Scroll-linked effects ----------
+// The step rail fills as you read "How it works", each step number lights up as
+// the rail reaches it, and the 29-day strip fills in the privacy section.
+// Plain scroll events, so it works in every browser, including older iPhones.
+(function () {
+  'use strict';
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var steps = document.querySelector('.steps');
+  var rail = document.querySelector('.steps__rail');
+  var nums = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var days = document.querySelector('.days');
+  if (!steps && !days) return;
+
+  var queued = false;
+
+  function clamp(n) { return n < 0 ? 0 : n > 1 ? 1 : n; }
+
+  function update() {
+    queued = false;
+    var vh = window.innerHeight;
+
+    if (steps && rail) {
+      // The fill's leading edge follows a line 65% down the screen.
+      var line = vh * 0.65;
+      var r = rail.getBoundingClientRect();
+      steps.style.setProperty('--p', clamp((line - r.top) / r.height).toFixed(4));
+      nums.forEach(function (step) {
+        var n = step.querySelector('.step__n').getBoundingClientRect();
+        step.classList.toggle('is-on', n.top + n.height / 2 <= line + 1);
+      });
+    }
+
+    if (days) {
+      // Fills while the strip travels from the bottom of the screen to the middle.
+      var d = days.getBoundingClientRect();
+      days.style.setProperty('--p', clamp((vh * 0.92 - d.top) / (vh * 0.42)).toFixed(4));
+    }
+  }
+
+  function queue() {
+    if (!queued) { queued = true; window.requestAnimationFrame(update); }
+  }
+
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  update();
+})();
+
+// ---------- FAQ: answers slide open and closed ----------
+(function () {
+  'use strict';
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!Element.prototype.animate) return;
+
+  Array.prototype.forEach.call(document.querySelectorAll('.faq details'), function (item) {
+    var summary = item.querySelector('summary');
+    var running = null;
+
+    summary.addEventListener('click', function (event) {
+      event.preventDefault();
+      if (running) running.cancel();
+
+      var from = item.offsetHeight;
+      var opening = !item.open;
+      if (opening) item.open = true;
+      var to = opening ? item.scrollHeight : summary.offsetHeight;
+
+      item.classList.toggle('is-closing', !opening);
+      item.style.overflow = 'hidden';
+      running = item.animate(
+        { height: [from + 'px', to + 'px'] },
+        { duration: 300, easing: 'cubic-bezier(.4, 0, .2, 1)' }
+      );
+      running.onfinish = function () {
+        if (!opening) item.open = false;
+        item.classList.remove('is-closing');
+        item.style.overflow = '';
+        running = null;
+      };
+    });
+  });
+})();
+
 // ---------- Hero: example audit ----------
 (function () {
   'use strict';

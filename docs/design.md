@@ -11,7 +11,7 @@ The page is built around one image: a settlement letter being audited. An audito
 - **Calm design** is the current direction for finance and health sites: neutral tones with accent highlights, generous spacing, one clear action per screen.
 - **Motion should explain, not decorate.** Keep to one main animation, respect "reduce motion", avoid autoplay video and scroll-jacking.
 - **Show real money early.** Prices and example figures belong at the top of the page.
-- **Scroll-linked CSS animation** is now supported in all major browsers, so no animation library is needed.
+- **Scroll-linked CSS animation** is in all major browsers' latest versions, but older iPhones (before iOS 26) lack it, so the scroll effects use a small script instead (see Motion).
 - **Mobile first.** Most visitors arrive on a phone.
 
 ## Logo
@@ -67,9 +67,9 @@ The switch is an "eclipse": a shadow slides across the sun to leave a crescent m
 | Hero | The example settlement is read line by line; verdicts appear; the recoverable amount counts up | Once, when the slip is on screen. "Play again" replays it |
 | How it works | The rail fills and step numbers light up | Scroll position |
 | Privacy | The 29-day strip fills | Scroll position |
-| Questions | Answers open smoothly | Tap |
+| Questions | Answers slide open and closed | Tap |
 
-With "reduce motion" switched on, or without JavaScript, the page shows the finished state and nothing moves.
+Scroll effects and the FAQ slide run from `js/main.js` using plain scroll events and the Web Animations API, so they work on every current phone browser (iOS 13+). With "reduce motion" switched on, or without JavaScript, the page shows the finished state and nothing moves.
 
 ## Breakpoints
 

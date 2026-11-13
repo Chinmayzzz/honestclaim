@@ -381,7 +381,7 @@ svg { display: block; }
     linear-gradient(var(--green-deep), var(--green-deep)) center / 2px 100% no-repeat;
   transition: transform .25s ease;
 }
-.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details[open]:not(.is-closing) summary::after { transform: rotate(45deg); }
 .faq details p { padding: 0 2.25rem 1.3rem 0; color: var(--slate); max-width: 38rem; }
 
 /* ---------- Docs (start section) ---------- */
@@ -434,24 +434,10 @@ svg { display: block; }
   @keyframes slip-verdict { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @keyframes slip-result { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-  /* FAQ answers open smoothly where the browser supports it. */
-  @supports (interpolate-size: allow-keywords) {
-    .faq { interpolate-size: allow-keywords; }
-    .faq details::details-content { block-size: 0; overflow: clip; transition: block-size .3s ease, content-visibility .3s allow-discrete; }
-    .faq details[open]::details-content { block-size: auto; }
-  }
-
-  /* Scroll-linked: the step rail fills, step numbers light up, days count up. */
-  @supports (animation-timeline: view()) {
-    .steps__fill { animation: grow-down linear both; animation-timeline: view(); animation-range: cover 18% cover 62%; }
-    .step__n { animation: step-on linear both; animation-timeline: view(); animation-range: cover 24% cover 34%; }
-    .days__veil { animation: veil-off linear both; animation-timeline: view(); animation-range: entry 60% cover 48%; }
-
-    @keyframes grow-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-    @keyframes step-on {
-      from { background: var(--paper); color: var(--slate); border-color: var(--line); }
-      to   { background: var(--green); color: var(--on-green); border-color: var(--green); }
-    }
-    @keyframes veil-off { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-  }
+  /* Scroll-linked effects. js/main.js sets --p (0 to 1) from the scroll
+     position and marks steps with .is-on, so they work in every browser. */
+  .js .steps__fill { transform: scaleY(var(--p, 0)); }
+  .js .step__n { background: var(--paper); color: var(--slate); border-color: var(--line); transition: background-color .4s ease, color .4s ease, border-color .4s ease, transform .4s ease; }
+  .js .step.is-on .step__n { background: var(--green); color: var(--on-green); border-color: var(--green); transform: scale(1.06); }
+  .js .days__veil { transform: scaleX(calc(1 - var(--p, 0))); }
 }
