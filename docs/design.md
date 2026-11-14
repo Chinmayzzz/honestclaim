@@ -53,7 +53,7 @@ Highlighted H: white H on a navy tile with a yellow highlighter crossbar (`i-log
 
 Phones show a shorter version of the copy: `.m-hide` text is left out and `.m-only` text replaces it. Step and vow descriptions, the privacy details and long intros are dropped; headings, prices, ticks, the FAQ and the legal footer stay.
 
-With "reduce motion" on, or without JavaScript, the page shows the finished state and nothing moves. The cursor glow, tilt and scroll effects are in `js/main.js`.
+Motion runs on every device, including phones set to "reduce motion" or "remove animations" (many phones switch this on with battery saver). For those visitors it is toned down: slower ticker, smaller bobbing, no hero float, and no scroll parallax or cursor tilt. The ticker pauses on hover or tap. Without JavaScript the page shows the finished state.
 
 ## Layout and devices
 

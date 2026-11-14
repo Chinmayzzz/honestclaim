@@ -151,6 +151,15 @@
   mark();
 })();
 
+// ---------- Ticker: tap or click to pause and resume ----------
+(function () {
+  'use strict';
+
+  var ticker = document.querySelector('.ticker');
+  if (!ticker) return;
+  ticker.addEventListener('click', function () { ticker.classList.toggle('is-paused'); });
+})();
+
 // ---------- Flip cards ----------
 // Hover flips them on a laptop (CSS). A tap, click or key press toggles them.
 (function () {
@@ -187,7 +196,7 @@
       var r = c.getBoundingClientRect();
       var d = (r.left + r.width / 2 - mid) / box.width;
       if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
-      if (!calm) {
+      {
         c.style.setProperty('--ry', (Math.max(-1, Math.min(1, d)) * -38).toFixed(1) + 'deg');
         c.style.setProperty('--sc', (1 - Math.min(1, Math.abs(d)) * 0.12).toFixed(3));
       }
@@ -202,7 +211,6 @@
   turnCards();
 
   if (!('IntersectionObserver' in window)) { steps.classList.add('is-in', 'is-ready'); return; }
-  if (calm) { steps.classList.add('is-in', 'is-ready'); return; }
 
   var seen = new IntersectionObserver(function (entries) {
     if (!entries[0].isIntersecting) return;
@@ -251,7 +259,7 @@
     }
 
     var visible = stack.offsetParent !== null;
-    if (calm || !visible) { place(); done(); return; }
+    if (!visible) { place(); done(); return; }
 
     busy = true;
     sheet.classList.add('is-flipping');
@@ -283,8 +291,6 @@
 // The 29 day-pages stand up one by one, and the document stack opens.
 (function () {
   'use strict';
-
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var days = document.querySelector('.days__ticks');
   var ticks = days ? days.children : [];
@@ -352,7 +358,6 @@
 (function () {
   'use strict';
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!window.matchMedia('(max-width: 59.99rem)').matches) return;
   if (!('IntersectionObserver' in window)) return;
 
@@ -369,7 +374,6 @@
 (function () {
   'use strict';
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!Element.prototype.animate) return;
 
   Array.prototype.forEach.call(document.querySelectorAll('.faq details'), function (item) {

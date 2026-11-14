@@ -19,6 +19,7 @@
 | 13 Nov 2026 | Laptop-first for now; phones get a simplified single-column layout | Full phone and tablet design comes next. |
 | 14 Nov 2026 | Phone and tablet layouts in the same page | One link for every device; the layout adapts by screen width. |
 | 14 Nov 2026 | Free estimate within 12 hours; full report in 24 to 48 hours | Owner's commitment, to be shown on the site and legal pages. |
+| 14 Nov 2026 | Keep gentle motion on phones set to "reduce motion" | Owner's phone (likely battery saver) hid all animation. Large effects (parallax, tilt) still switch off for those visitors. |
 
 ## Open items
 

@@ -533,9 +533,11 @@ svg { display: block; }
 .reveal:not(.is-seen) { opacity: 0; transform: translateY(1.5rem); }
 
 /* ---------- Motion ----------
-   Everything above is the finished, still page. Motion is added only when the
-   visitor has not asked for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
+   Everything above is the finished, still page. The motion below runs on every
+   device, including phones set to "reduce motion" / "remove animations" (many
+   phones switch that on with battery saver). For those visitors it is toned
+   down at the end of this file: slower, smaller, and no parallax or tilt. */
+@media all {
   html { scroll-behavior: smooth; }
 
   /* Health props bob and sway; the heartbeat blip runs along each divider;
@@ -598,3 +600,15 @@ svg { display: block; }
     100% { transform: translate3d(0, 0, 0px) rotateY(360deg); }
   }
 }
+
+/* Gentler motion for visitors whose device asks for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .prop { animation-duration: calc(var(--d, 8s) * 1.6); }
+  @keyframes prop-bob { from { translate: 0 0; } to { translate: 0 -8px; } }
+  .ticker__track { animation-duration: 70s; }
+  .bill-scene { animation: none; }
+}
+
+/* The ticker can be paused with a tap (js/main.js adds .is-paused). */
+.ticker.is-paused .ticker__track { animation-play-state: paused; }
