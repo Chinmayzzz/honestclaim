@@ -42,6 +42,17 @@ Highlighted H: white H on a navy tile with a yellow highlighter crossbar (`i-log
 | Privacy | 29 day-pages stand up as you scroll |
 | Start | The three documents sit in a 3D stack. Clicking the stack turns the top document over and under; clicking a document's name on the left brings it to the top |
 
+### Moving health elements (every screen size)
+
+- **Floating props:** capsules, a pill strip, stethoscope, thermometer, syringe, bandage, a green medical plus and a heart, all items that appear on hospital bills. Two or three per section, in the page margins on laptops and peeking in from the edges on phones. They bob gently and shift with the scroll.
+- **Heartbeat dividers:** an ECG line between sections with a green pulse running along it. They replace hard section borders.
+- **Deduction ticker:** a yellow strip under the hero with deduction types (medicines, consumables, room rent cut, ICU charges and more), each with an icon, moving past. It pauses on hover.
+- **Blended sections:** the dark "Honest" band and the footer fade in from the page instead of starting with a hard edge. On phones and tablets, blocks fade up as they arrive.
+
+### Phone text
+
+Phones show a shorter version of the copy: `.m-hide` text is left out and `.m-only` text replaces it. Step and vow descriptions, the privacy details and long intros are dropped; headings, prices, ticks, the FAQ and the legal footer stay.
+
 With "reduce motion" on, or without JavaScript, the page shows the finished state and nothing moves. The cursor glow, tilt and scroll effects are in `js/main.js`.
 
 ## Layout and devices

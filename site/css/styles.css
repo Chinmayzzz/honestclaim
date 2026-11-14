@@ -454,17 +454,100 @@ svg { display: block; }
   .sheet i { height: .625rem; }
 }
 
+/* ---------- Phone text ----------
+   .m-hide is left out on phones, .m-only appears only on phones. */
+.m-only, .doc span.m-only { display: none; }
+@media (max-width: 43.99rem) {
+  .m-hide { display: none !important; }
+  .m-only { display: revert; }
+  span.m-only { display: inline; }
+  .doc span.m-only { display: block; }
+  .band { padding-block: 3.25rem; }
+  .head { margin-bottom: 1.75rem; }
+  .vows { margin-top: 2rem; gap: 1rem; }
+  .vow { padding: 1.4rem 1.4rem 1.5rem; }
+  .step { padding: 1.4rem 1.4rem 1.6rem; }
+  .step__n { margin-bottom: .9rem; }
+  .flip { height: 14rem; }
+  .ledger__row { padding: .85rem 0; }
+}
+
+/* ---------- Health props: floating items from the hospital bill ----------
+   They drift gently and move with the scroll (--p set per section by
+   js/main.js). They sit behind the content, in the page margins. */
+.band, .hero { position: relative; }
+.band > .wrap, .hero > .wrap { position: relative; z-index: 1; }
+.props { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.prop {
+  position: absolute; top: var(--top); width: 4.25rem; height: 4.25rem; color: var(--ink);
+  transform: translateY(calc(var(--p, 0) * var(--k, 50) * 1px)) rotate(var(--r, 0deg));
+  filter: drop-shadow(4px 5px 0 rgba(14, 27, 61, .12));
+}
+.prop--l { left: max(.5rem, calc((100% - 78rem) / 2 - 3.5rem)); }
+.prop--r { right: max(.5rem, calc((100% - 78rem) / 2 - 3.5rem)); }
+.band--deep .prop { color: var(--deep-fg); filter: none; }
+@media (max-width: 59.99rem) {
+  /* Phones and tablets: smaller, and mostly off the edge so they never cover text. */
+  .prop { width: 2.5rem; height: 2.5rem; opacity: .85; }
+  .prop--l { left: -1.5rem; }
+  .prop--r { right: -1.5rem; }
+}
+
+/* ---------- Heartbeat dividers between sections ---------- */
+.pulse { position: relative; z-index: 1; height: 3rem; margin-block: -1.5rem; pointer-events: none; }
+.pulse svg { width: 100%; height: 100%; overflow: visible; }
+.pulse path { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pulse__base { stroke: var(--line); }
+.pulse__blip { stroke: #128A5A; stroke-width: 3.5; stroke-dasharray: 160 2400; stroke-dashoffset: 160; opacity: 0; }
+
+/* ---------- Ticker: the deductions we check, moving past ---------- */
+.ticker { position: relative; z-index: 1; overflow: hidden; padding-block: 1rem; border-block: 2px solid var(--ink); background: var(--mark); color: #0E1B3D; }
+.ticker__track { display: flex; gap: .75rem; width: max-content; }
+.chip {
+  display: inline-flex; align-items: center; gap: .55rem; white-space: nowrap;
+  padding: .45rem 1rem .45rem .55rem; border-radius: 999px;
+  background: #FFFFFF; border: 2px solid #0E1B3D; font-weight: 700; font-size: 1rem;
+  --paper: #FFFFFF; --mark: #FFE14D; color: #0E1B3D;
+}
+.chip svg { width: 1.75rem; height: 1.75rem; flex: none; }
+
+/* ---------- Sections blend into each other ----------
+   The dark band and the footer fade in from the page instead of starting
+   with a hard edge. */
+.band--deep {
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, transparent, var(--deep) 6rem, var(--deep) calc(100% - 6rem), transparent);
+  background-size: auto; background-attachment: scroll;
+  padding-block: calc(var(--band) + 3rem);
+}
+.foot { background: linear-gradient(to bottom, transparent, var(--deep) 5rem); padding-top: 7rem; }
+
 /* ---------- Footer ---------- */
 .foot { background: var(--deep); color: var(--deep-soft); padding-block: 3rem; font-size: 1rem; }
 .foot__in { display: grid; gap: 1.25rem; }
 .foot__note { max-width: 46rem; }
 .foot__copy { font-size: .9375rem; }
 
+/* ---------- Reveal: on phones and tablets, blocks fade up as they arrive ---------- */
+.reveal { transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+.reveal:not(.is-seen) { opacity: 0; transform: translateY(1.5rem); }
+
 /* ---------- Motion ----------
    Everything above is the finished, still page. Motion is added only when the
    visitor has not asked for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+
+  /* Health props bob and sway; the heartbeat blip runs along each divider;
+     the ticker moves past. */
+  .prop { animation: prop-bob var(--d, 8s) ease-in-out infinite alternate; }
+  @keyframes prop-bob { from { translate: 0 0; rotate: -4deg; } to { translate: 0 -16px; rotate: 6deg; } }
+  .pulse__blip { opacity: 1; animation: blip 3.2s linear infinite; }
+  .pulse:nth-of-type(2n) .pulse__blip { animation-delay: -1.6s; }
+  @keyframes blip { from { stroke-dashoffset: 160; } to { stroke-dashoffset: -2400; } }
+  .ticker__track { animation: ticker 38s linear infinite; }
+  .ticker:hover .ticker__track { animation-play-state: paused; }
+  @keyframes ticker { to { transform: translateX(calc(-50% - .375rem)); } }
 
   /* Hero: the bill floats gently and lifts toward you on hover. */
   .bill, .bill-shadow { transition: transform .6s cubic-bezier(.2, .8, .3, 1); }

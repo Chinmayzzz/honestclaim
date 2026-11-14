@@ -322,6 +322,49 @@
   update();
 })();
 
+// ---------- Health props: move with the scroll ----------
+// Each section's props shift up or down a little as it passes (--p, -0.5 to 0.5).
+(function () {
+  'use strict';
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.props'));
+  if (!groups.length) return;
+  var queued = false;
+
+  function update() {
+    queued = false;
+    var vh = window.innerHeight;
+    groups.forEach(function (g) {
+      var r = g.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      var p = (vh - r.top) / (vh + r.height) - 0.5;
+      g.style.setProperty('--p', Math.max(-0.6, Math.min(0.6, p)).toFixed(3));
+    });
+  }
+  function queue() { if (!queued) { queued = true; window.requestAnimationFrame(update); } }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  update();
+})();
+
+// ---------- Reveal: on phones and tablets, blocks fade up as they arrive ----------
+(function () {
+  'use strict';
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!window.matchMedia('(max-width: 59.99rem)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+
+  var items = document.querySelectorAll('.head, .vow, .receipt, .days, .ledger, .faq, .docs, .start__lead, .stack-scene');
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('is-seen'); seen.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  Array.prototype.forEach.call(items, function (el) { el.classList.add('reveal'); seen.observe(el); });
+})();
+
 // ---------- FAQ: answers slide open and closed ----------
 (function () {
   'use strict';
