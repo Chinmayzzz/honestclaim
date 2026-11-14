@@ -2,9 +2,10 @@
 <html lang="en-IN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Upload documents: HonestClaim</title>
   <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Send your documents: HonestClaim</title>
+  <meta name="description" content="Upload your settlement letter, hospital bill and policy for a free estimate.">
   <meta name="theme-color" content="#EEF1F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0A1226" media="(prefers-color-scheme: dark)">
   <script>
@@ -22,13 +23,26 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=10">
+  <link rel="stylesheet" href="css/styles.css?v=11">
 </head>
 <body>
+
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" hidden>
-    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#0E1B3D"/><rect x="13" y="11" width="6.5" height="26" rx="1.5" fill="#FFFFFF"/><rect x="28.5" y="11" width="6.5" height="26" rx="1.5" fill="#FFFFFF"/><path d="M8.5 24.5 L39.5 19.5 L39.5 26 L8.5 31 Z" fill="#FFE14D"/></symbol>
+    <symbol id="h-capsule" viewBox="0 0 64 64"><g transform="rotate(-35 32 32)"><rect x="8" y="22" width="48" height="20" rx="10" style="fill: var(--paper)"/><path d="M32 22 H46 a10 10 0 0 1 0 20 H32 Z" style="fill: var(--mark)"/><rect x="8" y="22" width="48" height="20" rx="10" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M32 22v20" stroke="currentColor" stroke-width="2.5"/></g></symbol>
+    <symbol id="h-blister" viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="6" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5"/><g stroke="currentColor" stroke-width="2.2" style="fill: var(--paper)"><circle cx="18" cy="26" r="5"/><circle cx="32" cy="26" r="5"/><circle cx="46" cy="26" r="5" style="fill: var(--mark)"/><circle cx="18" cy="39" r="5"/><circle cx="32" cy="39" r="5" style="fill: var(--mark)"/><circle cx="46" cy="39" r="5"/></g></symbol>
+    <symbol id="h-plus" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="13" fill="#128A5A"/><path d="M32 20v24M20 32h24" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/></symbol>
+    <symbol id="h-bandage" viewBox="0 0 64 64"><g transform="rotate(30 32 32)"><rect x="4" y="22" width="56" height="20" rx="10" style="fill: var(--mark)" stroke="currentColor" stroke-width="2.5"/><rect x="23" y="22" width="18" height="20" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5"/><g fill="currentColor"><circle cx="28" cy="28" r="1.4"/><circle cx="36" cy="28" r="1.4"/><circle cx="28" cy="36" r="1.4"/><circle cx="36" cy="36" r="1.4"/></g></g></symbol>
+    <symbol id="h-thermo" viewBox="0 0 64 64"><g transform="rotate(-25 32 32)"><rect x="27" y="5" width="10" height="40" rx="5" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="49" r="9" style="fill: var(--mark)" stroke="currentColor" stroke-width="2.5"/><path d="M32 46V20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g></symbol>
+    <symbol id="h-steth" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M14 6v18a13 13 0 0 0 26 0V6"/><path d="M27 37v8a10 10 0 0 0 20 0v-6"/></g><circle cx="47" cy="33" r="7" style="fill: var(--mark)" stroke="currentColor" stroke-width="2.5"/><g fill="currentColor"><circle cx="14" cy="6" r="3"/><circle cx="40" cy="6" r="3"/></g></symbol>
+    <symbol id="h-syringe" viewBox="0 0 64 64"><g transform="rotate(-40 32 32)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="18" y="25" width="28" height="14" rx="2" style="fill: var(--paper)"/><rect x="18" y="25" width="12" height="14" style="fill: var(--mark)" stroke="none"/><rect x="18" y="25" width="28" height="14" rx="2" fill="none"/><path d="M46 32h14M4 32h14M4 24v16M26 25v5M32 25v5M38 25v5"/></g></symbol>
+    <symbol id="h-heart" viewBox="0 0 64 64"><path d="M32 55 C10 41 5 27 13 18 a11 11 0 0 1 19 3 a11 11 0 0 1 19 -3 c8 9 3 23 -19 37z" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 33h11l4-8 6 16 5-10 3 2h15" fill="none" stroke="#128A5A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 19.5l1.2-3.6A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9.5c0 2.5 3 5 5.5 5.5l1.2-1.3-1.9-1-.9.8c-1-.5-2-1.4-2.4-2.4l.8-.9-1-1.9z" fill="currentColor"/></symbol>
   </svg>
+
+
+  <a class="skip" href="#main">Skip to content</a>
 
   <header class="top">
     <div class="wrap top__in">
@@ -36,6 +50,13 @@
         <svg class="brand__mark" aria-hidden="true" viewBox="0 0 48 48"><use href="#i-logo"/></svg>
         <span class="brand__name">HonestClaim</span>
       </a>
+      <nav class="top__nav" aria-label="Sections">
+        <a href="index.html#how">How it works</a>
+        <a href="index.html#checks">What we check</a>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="index.html#questions">Questions</a>
+      </nav>
+      <a class="btn btn--small" href="upload.html">Check my claim</a>
       <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <defs>
@@ -51,14 +72,129 @@
     </div>
   </header>
 
-  <!-- Placeholder until the upload form is built (roadmap step 6). -->
-  <main class="band">
-    <div class="wrap head">
-      <h1>The upload form is not open yet</h1>
-      <p class="lead">We are finishing the secure upload form. Please come back shortly.</p>
-      <p style="margin-top:2rem"><a class="btn" href="index.html">Back to the home page</a></p>
+  <main id="main" class="band upload">
+    <div class="wrap">
+      <div class="upload__head">
+        <h1>Send your claim documents</h1>
+        <p>Free estimate on WhatsApp within 12 hours. You pay only if you want the full report.</p>
+      </div>
+
+      <form class="claim" id="claim" novalidate>
+        <fieldset class="claim__part">
+          <legend>About you</legend>
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="whatsapp">WhatsApp number</label>
+            <div class="field__phone"><span aria-hidden="true">+91</span><input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile number" required></div>
+            <p class="field__help">We send the estimate here.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="claim__part">
+          <legend>About the claim</legend>
+          <div class="field">
+            <label for="insurer">Insurer</label>
+            <input id="insurer" name="insurer" type="text" list="insurers" maxlength="80" autocomplete="off" required>
+            <datalist id="insurers"><option value="Star Health"></option><option value="Niva Bupa"></option><option value="Care Health"></option><option value="HDFC ERGO"></option><option value="ICICI Lombard"></option><option value="Bajaj General"></option><option value="Aditya Birla Health"></option><option value="ManipalCigna"></option><option value="Tata AIG"></option><option value="SBI General"></option><option value="New India Assurance"></option><option value="United India Insurance"></option><option value="Oriental Insurance"></option><option value="National Insurance"></option><option value="Go Digit"></option><option value="Acko"></option><option value="Reliance General"></option><option value="Galaxy Health"></option><option value="Narayana Health Insurance"></option></datalist>
+          </div>
+          <div class="field">
+            <span class="field__label" id="type-label">What happened to the claim?</span>
+            <div class="choice" role="radiogroup" aria-labelledby="type-label">
+              <label class="choice__opt"><input type="radio" name="claim_type" value="short_paid" required><span>Paid less than the bill</span></label>
+              <label class="choice__opt"><input type="radio" name="claim_type" value="rejected"><span>Rejected</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="claim__part">
+          <legend>Your three documents</legend>
+          <p class="claim__note">PDFs or clear phone photos. Add several photos if a document has more than one page. Up to 10 MB per file.</p>
+          <div class="drops">
+          <div class="drop" data-kind="letter">
+            <label class="drop__box" for="f-letter">
+              <span class="drop__title">Settlement or rejection letter</span>
+              <span class="drop__hint">From the insurer or TPA</span>
+              <span class="drop__btn">Choose files</span>
+            </label>
+            <input class="drop__input" id="f-letter" name="letter" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+            <ul class="drop__list" aria-live="polite"></ul>
+          </div>
+          <div class="drop" data-kind="bill">
+            <label class="drop__box" for="f-bill">
+              <span class="drop__title">Final hospital bill</span>
+              <span class="drop__hint">Item-wise, not just the summary</span>
+              <span class="drop__btn">Choose files</span>
+            </label>
+            <input class="drop__input" id="f-bill" name="bill" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+            <ul class="drop__list" aria-live="polite"></ul>
+          </div>
+          <div class="drop" data-kind="policy">
+            <label class="drop__box" for="f-policy">
+              <span class="drop__title">Policy document</span>
+              <span class="drop__hint">Full wording and schedule</span>
+              <span class="drop__btn">Choose files</span>
+            </label>
+            <input class="drop__input" id="f-policy" name="policy" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+            <ul class="drop__list" aria-live="polite"></ul>
+          </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="claim__part claim__consent">
+          <legend>Your consent</legend>
+          <div class="notice">
+            <p>We will use your name, WhatsApp number, claim details and the documents you upload, which include health information, only to audit this claim and to contact you about it.</p>
+            <p>Your documents are deleted 29 days after upload. Your contact details and a summary of the case are deleted after 12 months. You can withdraw consent or ask us to delete your data at any time on WhatsApp or by email, and you can complain to the Data Protection Board of India. Read the <a href="privacy.html">privacy policy</a>.</p>
+          </div>
+          <label class="check"><input type="checkbox" name="consent" required><span>I agree to HonestClaim using my data as described above.</span></label>
+          <label class="check"><input type="checkbox" name="owner" required><span>I am 18 or older, and I am the policyholder or have their permission to share these documents.</span></label>
+        </fieldset>
+
+        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+        <p class="claim__error" id="claim-error" role="alert" hidden></p>
+        <div class="claim__send">
+          <button class="btn" type="submit" id="claim-send">Send documents</button>
+          <div class="progress" id="claim-progress" hidden><div class="progress__bar"><i></i></div><span class="progress__text" aria-live="polite"></span></div>
+        </div>
+        <p class="claim__small">By sending, you agree to our <a href="terms.html">terms of service</a>.</p>
+      </form>
+
+      <div class="done" id="claim-done" hidden tabindex="-1">
+        <span class="done__tick" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-tick"/></svg></span>
+        <h2>Documents received</h2>
+        <p>Your case reference is <b class="done__ref" id="done-ref"></b>.</p>
+        <p>We will send your free estimate on WhatsApp within 12 hours. To make sure our message reaches you, send us a quick hello now.</p>
+        <a class="btn btn--wa" id="done-wa" href="https://wa.me/917428078267?text=Hi%20HonestClaim%2C%20I%20have%20a%20question%20about%20my%20health%20insurance%20claim."><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg>Message us on WhatsApp</a>
+      </div>
     </div>
   </main>
-  <script src="js/main.js?v=10" defer></script>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <a class="brand brand--light" href="index.html" aria-label="HonestClaim home">
+        <svg class="brand__mark" aria-hidden="true" viewBox="0 0 48 48"><use href="#i-logo"/></svg>
+        <span class="brand__name">HonestClaim</span>
+      </a>
+      <nav class="foot__links" aria-label="Policies and contact">
+        <a href="privacy.html">Privacy policy</a>
+        <a href="terms.html">Terms of service</a>
+        <a href="refunds.html">Refunds and delivery</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <p class="foot__contact">
+        <span>WhatsApp <a href="https://wa.me/917428078267?text=Hi%20HonestClaim%2C%20I%20have%20a%20question%20about%20my%20health%20insurance%20claim.">+91 74280 78267</a></span>
+        <span>Email <a href="mailto:fuzzikicreations@gmail.com">fuzzikicreations@gmail.com</a></span>
+      </p>
+      <p class="foot__note">HonestClaim is not an insurer, an insurance intermediary, a TPA or a law firm. We review your documents and share our assessment. You file any grievance in your own name, and we do not guarantee any outcome.</p>
+      <p class="foot__copy">© 2026 HonestClaim. Run by Chinmay Bokolia.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js?v=11" defer></script>
+  <script src="js/upload.js?v=11" defer></script>
 </body>
 </html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terms of service: HonestClaim</title>
+  <meta name="description" content="The terms that apply when you use HonestClaim.">
+  <meta name="theme-color" content="#EEF1F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0A1226" media="(prefers-color-scheme: dark)">
+  <script>
+    /* Theme before first paint: the visitor's saved choice, else the device setting. */
+    (function () {
+      var d = document.documentElement, saved = null;
+      d.classList.add('js');
+      try { saved = localStorage.getItem('hc-theme'); } catch (e) {}
+      if (saved === 'light' || saved === 'dark') d.setAttribute('data-theme', saved);
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      d.setAttribute('data-theme-mode', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=11">
+</head>
+<body>
+
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" hidden>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#0E1B3D"/><rect x="13" y="11" width="6.5" height="26" rx="1.5" fill="#FFFFFF"/><rect x="28.5" y="11" width="6.5" height="26" rx="1.5" fill="#FFFFFF"/><path d="M8.5 24.5 L39.5 19.5 L39.5 26 L8.5 31 Z" fill="#FFE14D"/></symbol>
+    <symbol id="h-capsule" viewBox="0 0 64 64"><g transform="rotate(-35 32 32)"><rect x="8" y="22" width="48" height="20" rx="10" style="fill: var(--paper)"/><path d="M32 22 H46 a10 10 0 0 1 0 20 H32 Z" style="fill: var(--mark)"/><rect x="8" y="22" width="48" height="20" rx="10" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M32 22v20" stroke="currentColor" stroke-width="2.5"/></g></symbol>
+    <symbol id="h-blister" viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="6" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5"/><g stroke="currentColor" stroke-width="2.2" style="fill: var(--paper)"><circle cx="18" cy="26" r="5"/><circle cx="32" cy="26" r="5"/><circle cx="46" cy="26" r="5" style="fill: var(--mark)"/><circle cx="18" cy="39" r="5"/><circle cx="32" cy="39" r="5" style="fill: var(--mark)"/><circle cx="46" cy="39" r="5"/></g></symbol>
+    <symbol id="h-plus" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="13" fill="#128A5A"/><path d="M32 20v24M20 32h24" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/></symbol>
+    <symbol id="h-bandage" viewBox="0 0 64 64"><g transform="rotate(30 32 32)"><rect x="4" y="22" width="56" height="20" rx="10" style="fill: var(--mark)" stroke="currentColor" stroke-width="2.5"/><rect x="23" y="22" width="18" height="20" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5"/><g fill="currentColor"><circle cx="28" cy="28" r="1.4"/><circle cx="36" cy="28" r="1.4"/><circle cx="28" cy="36" r="1.4"/><circle cx="36" cy="36" r="1.4"/></g></g></symbol>
+    <symbol id="h-thermo" viewBox="0 0 64 64"><g transform="rotate(-25 32 32)"><rect x="27" y="5" width="10" height="40" rx="5" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="49" r="9" style="fill: var(--mark)" stroke="currentColor" stroke-width="2.5"/><path d="M32 46V20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g></symbol>
+    <symbol id="h-steth" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M14 6v18a13 13 0 0 0 26 0V6"/><path d="M27 37v8a10 10 0 0 0 20 0v-6"/></g><circle cx="47" cy="33" r="7" style="fill: var(--mark)" stroke="currentColor" stroke-width="2.5"/><g fill="currentColor"><circle cx="14" cy="6" r="3"/><circle cx="40" cy="6" r="3"/></g></symbol>
+    <symbol id="h-syringe" viewBox="0 0 64 64"><g transform="rotate(-40 32 32)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="18" y="25" width="28" height="14" rx="2" style="fill: var(--paper)"/><rect x="18" y="25" width="12" height="14" style="fill: var(--mark)" stroke="none"/><rect x="18" y="25" width="28" height="14" rx="2" fill="none"/><path d="M46 32h14M4 32h14M4 24v16M26 25v5M32 25v5M38 25v5"/></g></symbol>
+    <symbol id="h-heart" viewBox="0 0 64 64"><path d="M32 55 C10 41 5 27 13 18 a11 11 0 0 1 19 3 a11 11 0 0 1 19 -3 c8 9 3 23 -19 37z" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 33h11l4-8 6 16 5-10 3 2h15" fill="none" stroke="#128A5A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 19.5l1.2-3.6A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9.5c0 2.5 3 5 5.5 5.5l1.2-1.3-1.9-1-.9.8c-1-.5-2-1.4-2.4-2.4l.8-.9-1-1.9z" fill="currentColor"/></symbol>
+  </svg>
+
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="brand" href="index.html" aria-label="HonestClaim home">
+        <svg class="brand__mark" aria-hidden="true" viewBox="0 0 48 48"><use href="#i-logo"/></svg>
+        <span class="brand__name">HonestClaim</span>
+      </a>
+      <nav class="top__nav" aria-label="Sections">
+        <a href="index.html#how">How it works</a>
+        <a href="index.html#checks">What we check</a>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="index.html#questions">Questions</a>
+      </nav>
+      <a class="btn btn--small" href="upload.html">Check my claim</a>
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <mask id="theme-eclipse"><rect x="-6" y="-6" width="36" height="36" fill="#fff"/><circle class="theme__shadow" cx="12" cy="12" r="5.6" fill="#000"/></mask>
+          </defs>
+          <g class="theme__rays">
+            <path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/>
+          </g>
+          <circle class="theme__body" cx="12" cy="12" r="4.6" mask="url(#theme-eclipse)"/>
+          <g class="theme__stars"><circle cx="19.6" cy="5" r="1.1"/><circle cx="17.2" cy="1.6" r=".7"/></g>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="band legal">
+    <div class="wrap">
+      <article class="legal__doc">
+        <h1>Terms of service</h1>
+        <p class="legal__meta">Last updated 14 November 2026</p>
+        <p class="legal__lead">These terms apply when you use HonestClaim. By sending us your documents, you agree to them.</p>
+        <h2>What we do</h2>
+        <p>HonestClaim reviews health insurance claims in India that were paid less than the bill or rejected. You send us the settlement or rejection letter, the final hospital bill and the policy document. We check each deduction and rejection reason against your policy wording and the rules that apply.</p>
+        <p>We send you a free estimate on WhatsApp, usually within 12 hours of a complete upload. It tells you how much may be recoverable, which deductions are worth challenging and which are valid.</p>
+        <p>If you choose to buy it, the full report gives line-by-line reasoning for each deduction and a grievance letter in your name, ready to send to your insurer, delivered within 24 to 48 hours of payment.</p>
+        <h2>What we are not</h2>
+        <p>HonestClaim is not an insurer, an insurance broker or agent, a third-party administrator (TPA) or a law firm, and our report is not legal advice. We do not contact your insurer, the IRDAI or the Insurance Ombudsman on your behalf. You decide whether to file a grievance, and you file it in your own name.</p>
+        <h2>No guaranteed outcome</h2>
+        <p>The decision on your claim rests with your insurer or, if you escalate, the Insurance Ombudsman. We do not promise that any amount will be paid. Our part is to make sure your case is stated accurately and completely. If we think a deduction was valid, we will tell you.</p>
+        <h2>Your part</h2>
+        <ul><li>Send documents that are genuine, complete and readable.</li><li>Share documents only if you are the policyholder or have their permission.</li><li>Keep track of complaint deadlines. A complaint to the Insurance Ombudsman generally has to be made within one year of the insurer's final reply.</li></ul>
+        <h2>Price and payment</h2>
+        <p>The estimate is free. The full report and grievance letter cost ₹299, paid once through a Razorpay payment link we send you after the estimate. We do not take a share of any amount you recover. Refunds are covered in our <a href="refunds.html">refunds and delivery policy</a>.</p>
+        <h2>Liability</h2>
+        <p>We take care to get every figure right. If something in our report is wrong, tell us and we will correct it. To the extent the law allows, our total liability to you is limited to the amount you paid us.</p>
+        <h2>Privacy</h2>
+        <p>How we handle your data is set out in our <a href="privacy.html">privacy policy</a>.</p>
+        <h2>Law and contact</h2>
+        <p>These terms are governed by the laws of India. For any question or complaint about the service, WhatsApp <a href="https://wa.me/917428078267?text=Hi%20HonestClaim%2C%20I%20have%20a%20question%20about%20my%20health%20insurance%20claim.">+91 74280 78267</a> or email <a href="mailto:fuzzikicreations@gmail.com">fuzzikicreations@gmail.com</a>.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <a class="brand brand--light" href="index.html" aria-label="HonestClaim home">
+        <svg class="brand__mark" aria-hidden="true" viewBox="0 0 48 48"><use href="#i-logo"/></svg>
+        <span class="brand__name">HonestClaim</span>
+      </a>
+      <nav class="foot__links" aria-label="Policies and contact">
+        <a href="privacy.html">Privacy policy</a>
+        <a href="terms.html">Terms of service</a>
+        <a href="refunds.html">Refunds and delivery</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <p class="foot__contact">
+        <span>WhatsApp <a href="https://wa.me/917428078267?text=Hi%20HonestClaim%2C%20I%20have%20a%20question%20about%20my%20health%20insurance%20claim.">+91 74280 78267</a></span>
+        <span>Email <a href="mailto:fuzzikicreations@gmail.com">fuzzikicreations@gmail.com</a></span>
+      </p>
+      <p class="foot__note">HonestClaim is not an insurer, an insurance intermediary, a TPA or a law firm. We review your documents and share our assessment. You file any grievance in your own name, and we do not guarantee any outcome.</p>
+      <p class="foot__copy">© 2026 HonestClaim. Run by Chinmay Bokolia.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js?v=11" defer></script>
+</body>
+</html>
