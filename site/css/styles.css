@@ -249,7 +249,7 @@ svg { display: block; }
   font-weight: 800; font-size: 3.5rem; line-height: 1; letter-spacing: -0.04em;
   color: #0E1B3D; background: linear-gradient(transparent 38%, var(--mark) 38%, var(--mark) 88%, transparent 88%);
 }
-[data-theme-mode="dark"] .step__n { color: var(--ink); background: linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 74%, transparent 74%); }
+[data-theme-mode="dark"] .step__n { color: var(--ink); background: linear-gradient(transparent 86%, var(--mark) 86%, var(--mark) 100%); padding-bottom: .12em; }
 .step p { margin-top: .6rem; color: var(--soft); font-size: 1.0625rem; }
 .steps__hint { display: none; }
 
@@ -311,7 +311,21 @@ svg { display: block; }
 .flip__back small { color: #128A5A; }
 .flip__back span { font-size: 1.0625rem; line-height: 1.45; }
 @media (hover: hover) { .flip:hover .flip__in { transform: rotateY(180deg); } }
-@media (min-width: 40rem) { .flips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.flips__hint { display: none; }
+/* Phones: the cards sit in a row you swipe through, like the steps. */
+@media (max-width: 43.99rem) {
+  .flips {
+    display: flex; gap: 1rem; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding: .25rem var(--gutter) 1.25rem;
+  }
+  .flips::-webkit-scrollbar { display: none; }
+  .flip { flex: 0 0 82%; scroll-snap-align: center; height: 16rem; }
+  .flips__hint { display: flex; justify-content: center; gap: .5rem; margin-top: .25rem; }
+  .flips__hint i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--line); transition: background-color .2s ease, width .2s ease; }
+  .flips__hint i.on { width: 1.5rem; border-radius: 4px; background: var(--ink); }
+}
+@media (min-width: 44rem) { .flips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 60rem) { .flips { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; } }
 
 /* ---------- Vows (deep band) ---------- */
@@ -404,9 +418,9 @@ svg { display: block; }
 .doc b { display: block; font-weight: 700; }
 .doc span { display: block; color: var(--soft); }
 
-.stack-scene { position: relative; height: 22rem; margin-top: 2.5rem; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.stack-scene { position: relative; height: 19rem; margin-top: 1.5rem; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 .stack {
-  position: absolute; left: 50%; top: 4.5rem; width: 13rem; height: 16.25rem; margin-left: -7rem;
+  position: absolute; left: 50%; top: 2.75rem; width: 13rem; height: 16.25rem; margin-left: -7rem;
   transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-34deg);
   cursor: pointer; --s: 1; --gap: 46px; --travel: 75%;
 }
@@ -423,7 +437,7 @@ svg { display: block; }
 .sheet i.hl { background: var(--mark); }
 .sheet--2 { --i: 1; }
 .sheet--3 { --i: 2; }
-.stack__hint { position: absolute; left: 0; right: 0; bottom: .5rem; text-align: center; font-size: .9375rem; color: var(--soft); }
+.stack__hint { position: absolute; left: 0; right: 0; bottom: .5rem; padding-inline: 1rem; text-align: center; font-size: .9375rem; color: var(--soft); }
 
 @media (min-width: 44rem) {
   .stack-scene { height: 28rem; }

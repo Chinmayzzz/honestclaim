@@ -126,6 +126,31 @@
   fit();
 })();
 
+// ---------- Swipe rows: dots under the What we check cards on phones ----------
+(function () {
+  'use strict';
+
+  var row = document.querySelector('.flips');
+  var dots = document.querySelectorAll('.flips__hint i');
+  if (!row || !dots.length) return;
+  var cards = row.querySelectorAll('.flip');
+  var queued = false;
+
+  function mark() {
+    queued = false;
+    var box = row.getBoundingClientRect(), mid = box.left + box.width / 2, best = 0, bestD = Infinity;
+    Array.prototype.forEach.call(cards, function (c, i) {
+      var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    Array.prototype.forEach.call(dots, function (dot, i) { dot.classList.toggle('on', i === best); });
+  }
+  row.addEventListener('scroll', function () {
+    if (!queued) { queued = true; window.requestAnimationFrame(mark); }
+  }, { passive: true });
+  mark();
+})();
+
 // ---------- Flip cards ----------
 // Hover flips them on a laptop (CSS). A tap, click or key press toggles them.
 (function () {
@@ -267,7 +292,7 @@
   var scene = document.querySelector('.stack-scene');
   if (!days && !stack) return;
 
-  var queued = false, shown = -1;
+  var queued = false, shown = 0, opened = 0.15;
   function clamp(n) { return n < 0 ? 0 : n > 1 ? 1 : n; }
 
   function update() {
@@ -276,7 +301,8 @@
 
     if (days) {
       var d = days.getBoundingClientRect();
-      var n = Math.round(clamp((vh * 0.9 - d.top) / (vh * 0.45)) * ticks.length);
+      // Once a day-page has stood up it stays up, even when scrolling back.
+      var n = Math.max(shown, Math.round(clamp((vh * 0.9 - d.top) / (vh * 0.45)) * ticks.length));
       if (n !== shown) {
         for (var i = 0; i < ticks.length; i++) ticks[i].classList.toggle('on', i < n);
         shown = n;
@@ -284,7 +310,9 @@
     }
     if (stack && scene) {
       var s = scene.getBoundingClientRect();
-      stack.style.setProperty('--open', (0.15 + clamp((vh * 0.95 - s.top) / (vh * 0.6)) * 0.85).toFixed(3));
+      // The stack opens as it comes into view and stays open.
+      opened = Math.max(opened, 0.15 + clamp((vh * 0.95 - s.top) / (vh * 0.6)) * 0.85);
+      stack.style.setProperty('--open', opened.toFixed(3));
     }
   }
   function queue() { if (!queued) { queued = true; window.requestAnimationFrame(update); } }
