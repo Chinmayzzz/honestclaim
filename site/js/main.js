@@ -59,10 +59,14 @@
   }
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  window.addEventListener('pointermove', function (e) {
-    x = e.clientX; y = e.clientY;
+  function move(cx, cy) {
+    x = cx; y = cy;
     if (!queued) { queued = true; window.requestAnimationFrame(apply); }
-  }, { passive: true });
+  }
+  window.addEventListener('pointermove', function (e) { move(e.clientX, e.clientY); }, { passive: true });
+  // On touch screens the glow follows the finger, including while scrolling.
+  window.addEventListener('touchstart', function (e) { var t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
+  window.addEventListener('touchmove', function (e) { var t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
 
   // Cards marked data-tilt lean toward the cursor while it is over them.
   if (calm) return;
@@ -82,20 +86,43 @@
   });
 })();
 
-// ---------- Hero bill: fit the space beside the text ----------
+// ---------- Hero bill: fit the screen, tap to straighten ----------
 (function () {
   'use strict';
 
   var stage = document.querySelector('.hero__stage');
   var scene = document.querySelector('.bill-scene');
-  if (!stage || !scene) return;
+  var bill = document.querySelector('.bill');
+  if (!stage || !scene || !bill) return;
 
   function fit() {
-    // The tilted sheet needs about 930px of width at full size.
-    var room = window.innerWidth - stage.getBoundingClientRect().left - 24;
-    scene.style.setProperty('--fit', Math.max(0.5, Math.min(1, room / 930)).toFixed(3));
+    var wide = window.matchMedia('(min-width: 60rem)').matches;
+    var scale;
+    if (wide) {
+      // Laptop: the tilted sheet needs about 930px beside the text.
+      var room = window.innerWidth - stage.getBoundingClientRect().left - 24;
+      scale = Math.max(0.35, Math.min(1, room / 930));
+      stage.style.removeProperty('--stage-h');
+    } else {
+      // Phone and tablet: the bill spans the column under the text.
+      scale = Math.max(0.3, Math.min(0.9, stage.clientWidth / 960));
+    }
+    scene.style.setProperty('--fit', scale.toFixed(3));
+    if (!wide) {
+      // Make the space as tall as the tilted bill, so nothing overlaps.
+      var top = stage.getBoundingClientRect().top;
+      var r = bill.getBoundingClientRect();
+      stage.style.setProperty('--stage-h', Math.ceil(r.bottom - top + 20) + 'px');
+    }
   }
+
+  stage.addEventListener('click', function () {
+    stage.classList.toggle('is-flat');
+    setTimeout(fit, 650);
+  });
   window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  window.addEventListener('load', fit);
   fit();
 })();
 
@@ -117,13 +144,47 @@
 
   var steps = document.querySelector('.steps');
   if (!steps) return;
+  var cards = Array.prototype.slice.call(steps.querySelectorAll('.step'));
+  var dots = document.querySelectorAll('.steps__hint i');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phone = window.matchMedia('(max-width: 43.99rem)');
+
+  // Phones: as the row is swiped, the side cards turn away and the middle one
+  // faces you. The dots under the row show which step is in view.
+  function turnCards() {
+    if (!phone.matches) {
+      cards.forEach(function (c) { c.style.removeProperty('--ry'); c.style.removeProperty('--sc'); });
+      return;
+    }
+    var box = steps.getBoundingClientRect();
+    var mid = box.left + box.width / 2, best = 0, bestD = Infinity;
+    cards.forEach(function (c, i) {
+      var r = c.getBoundingClientRect();
+      var d = (r.left + r.width / 2 - mid) / box.width;
+      if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
+      if (!calm) {
+        c.style.setProperty('--ry', (Math.max(-1, Math.min(1, d)) * -38).toFixed(1) + 'deg');
+        c.style.setProperty('--sc', (1 - Math.min(1, Math.abs(d)) * 0.12).toFixed(3));
+      }
+    });
+    Array.prototype.forEach.call(dots, function (dot, i) { dot.classList.toggle('on', i === best); });
+  }
+  var queued = false;
+  steps.addEventListener('scroll', function () {
+    if (!queued) { queued = true; window.requestAnimationFrame(function () { queued = false; turnCards(); }); }
+  }, { passive: true });
+  window.addEventListener('resize', turnCards);
+  turnCards();
+
   if (!('IntersectionObserver' in window)) { steps.classList.add('is-in', 'is-ready'); return; }
+  if (calm) { steps.classList.add('is-in', 'is-ready'); return; }
 
   var seen = new IntersectionObserver(function (entries) {
     if (!entries[0].isIntersecting) return;
     steps.classList.add('is-in');
     // After the entrance, drop the stagger so hover responds at once.
     setTimeout(function () { steps.classList.add('is-ready'); }, 900);
+    turnCards();
     seen.disconnect();
   }, { threshold: 0.3 });
   seen.observe(steps);

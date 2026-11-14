@@ -44,9 +44,17 @@ Highlighted H: white H on a navy tile with a yellow highlighter crossbar (`i-log
 
 With "reduce motion" on, or without JavaScript, the page shows the finished state and nothing moves. The cursor glow, tilt and scroll effects are in `js/main.js`.
 
-## Layout
+## Layout and devices
 
-Laptop-first. Below `60rem` the page falls back to a single column with the 3D effects simplified. A proper phone and tablet design is still to do.
+One page and one link for every device. The layout adapts to the screen width:
+
+| Screen | Width | What changes |
+|---|---|---|
+| Phone | under 44rem (704px) | Single column. The hero bill sits under the text, sized to the screen, with a gentler tilt; tap it to straighten it. How it works becomes a row of cards you swipe, with the side cards turned away and dots showing the step. Flip cards in one column. Smaller document stack under the list. Under 384px the logo mark hides so the bar fits |
+| Tablet | 44rem to 60rem | Single column with a large hero bill. Steps two by two. Flip cards two across. Medium document stack |
+| Laptop | 60rem and up | The full design: bill beside the text, steps on a 3D curve, three flip cards across, large stack |
+
+On touch screens the yellow glow follows the finger. The glow is a fixed layer (`body::before`), which also works on iPhones.
 
 ## Rules for copy
 

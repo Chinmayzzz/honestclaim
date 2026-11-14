@@ -17,6 +17,8 @@
 | 13 Nov 2026 | Redesign: "the marked-up bill" (navy, highlighter yellow, Bricolage Grotesque), chosen from five 3D hero directions | Shows the service at a glance; the bill running off the screen invites scrolling. |
 | 13 Nov 2026 | Cursor glow and 3D sections across the whole page; flip cards for "What we check" | Owner's request for an interactive, modern feel. |
 | 13 Nov 2026 | Laptop-first for now; phones get a simplified single-column layout | Full phone and tablet design comes next. |
+| 14 Nov 2026 | Phone and tablet layouts in the same page | One link for every device; the layout adapts by screen width. |
+| 14 Nov 2026 | Free estimate within 12 hours; full report in 24 to 48 hours | Owner's commitment, to be shown on the site and legal pages. |
 
 ## Open items
 
