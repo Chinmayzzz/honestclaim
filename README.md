@@ -74,3 +74,11 @@ Until launch, `netlify.toml` sends `X-Robots-Tag: noindex` so search engines don
 ## Status
 
 Private repository. All rights reserved.
+
+## Audit kit
+
+The manual audit process lives in [`docs/audit-kit/`](docs/audit-kit/0-workflow.md): rules with sources, a deduction playbook, the IRDAI non-payable lists, templates and a calculator (`docs/audit-kit/tools/audit_calc.py`).
+
+## Case dashboard
+
+`site/admin.html` is the owner's private case dashboard. Sign-in is by email link, and access is checked on the server by the `admin` Edge Function against `private.settings.admin_emails`.
