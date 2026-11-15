@@ -22,6 +22,9 @@ Last updated: 15 Nov 2026
 - **Backend (14 Nov 2026):** Supabase project `honestclaim` (ref `ostelutjsqabugyabqtf`, Mumbai, free tier). Private bucket `claim-documents` (10 MB per file; PDF and photos). `cases` table locked to the server. Edge Function `case` creates cases, hands out one-time upload links and runs the daily deletion at 03:00 IST. Limits: 3 uploads per WhatsApp number per day, 300 per day overall.
 - **Upload form (14 Nov 2026):** name, WhatsApp, insurer, short-paid or rejected, the three documents (up to 10 files each), a consent box with a plain-language data notice, and an "18+ and policyholder or have permission" box. Success screen shows the case reference (HC-XXXXXX) and a prefilled WhatsApp button.
 - **Legal pages (14 Nov 2026):** privacy policy, terms of service, refunds and delivery (full refund if the report isn't delivered in 48 hours or can't be prepared; refunds in 5 to 7 working days), contact (grievance officer named by role only). Linked from every footer. Drafts until the lawyer consult.
+- **Case dashboard (15 Nov 2026):** private page at https://honestclaim.netlify.app/admin.html (not linked, noindex). Sign-in by Supabase email link; the `admin` Edge Function checks the sign-in and the allow-list in `private.settings.admin_emails`. Shows kill-criteria counters (uploads and payments in the last 21 days), due times (estimate 12 h, report 48 h), documents (10-minute links), progress steps, audit amounts, deduction types, outcome, notes, CSV export and delete.
+- **Audit kit (15 Nov 2026):** `claude/audit-kit/` in this project and `docs/audit-kit/` in the repo: workflow and house rules, IRDAI rules with sources, deduction playbook with Strong/Arguable/Valid verdicts, non-payable lists, templates (estimate, report, grievance letters), and `audit_calc.py`. Also proposed as the `honestclaim-audit` skill.
+- **About page (15 Nov 2026):** added for Razorpay; no owner name.
 - **Design (13 Nov 2026):** "the marked-up bill". Navy ink, highlighter yellow, pen-blue notes, Bricolage Grotesque. Chosen from five 3D hero directions.
 - **Interaction:** highlighter glow follows the cursor or finger; 3D in every section; moving health-themed props, ECG dividers and a deductions ticker. Motion stays on but is toned down under "reduce motion".
 - **Devices:** one link for phone, tablet and laptop; layout adapts by screen width. Approved 14 Nov 2026.
@@ -29,8 +32,9 @@ Last updated: 15 Nov 2026
 - **Logo:** "Highlighted H": white H on a navy tile with a yellow highlighter crossbar.
 - **Calls to action:** the nav "Check my claim" and the start section's "Upload documents" go to the upload form; the hero button says "See how it works".
 
-## Status (14 Nov 2026)
+## Status (15 Nov 2026)
 - Live and tested end to end: a real upload from the live site reached private storage, and the automatic deletion removed it.
+- Dashboard built; sign-in needs the Supabase Auth Site URL set to the live site and the owner's Supabase account email added to the allow-list.
 - Next: Razorpay ₹299 payment link, then launch checks.
 
 ## Pending
