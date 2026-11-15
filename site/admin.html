@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cases: HonestClaim</title>
+  <meta name="theme-color" content="#EEF1F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0A1226" media="(prefers-color-scheme: dark)">
+  <script>
+    /* Theme before first paint: the visitor's saved choice, else the device setting. */
+    (function () {
+      var d = document.documentElement, saved = null;
+      d.classList.add('js');
+      try { saved = localStorage.getItem('hc-theme'); } catch (e) {}
+      if (saved === 'light' || saved === 'dark') d.setAttribute('data-theme', saved);
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      d.setAttribute('data-theme-mode', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=12">
+  <link rel="stylesheet" href="css/admin.css?v=12">
+</head>
+<body class="admin">
+
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" hidden>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#0E1B3D"/><rect x="13" y="11" width="6.5" height="26" rx="1.5" fill="#FFFFFF"/><rect x="28.5" y="11" width="6.5" height="26" rx="1.5" fill="#FFFFFF"/><path d="M8.5 24.5 L39.5 19.5 L39.5 26 L8.5 31 Z" fill="#FFE14D"/></symbol>
+    <symbol id="h-capsule" viewBox="0 0 64 64"><g transform="rotate(-35 32 32)"><rect x="8" y="22" width="48" height="20" rx="10" style="fill: var(--paper)"/><path d="M32 22 H46 a10 10 0 0 1 0 20 H32 Z" style="fill: var(--mark)"/><rect x="8" y="22" width="48" height="20" rx="10" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M32 22v20" stroke="currentColor" stroke-width="2.5"/></g></symbol>
+    <symbol id="h-blister" viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="6" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5"/><g stroke="currentColor" stroke-width="2.2" style="fill: var(--paper)"><circle cx="18" cy="26" r="5"/><circle cx="32" cy="26" r="5"/><circle cx="46" cy="26" r="5" style="fill: var(--mark)"/><circle cx="18" cy="39" r="5"/><circle cx="32" cy="39" r="5" style="fill: var(--mark)"/><circle cx="46" cy="39" r="5"/></g></symbol>
+    <symbol id="h-plus" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="13" fill="#128A5A"/><path d="M32 20v24M20 32h24" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/></symbol>
+    <symbol id="h-bandage" viewBox="0 0 64 64"><g transform="rotate(30 32 32)"><rect x="4" y="22" width="56" height="20" rx="10" style="fill: var(--mark)" stroke="currentColor" stroke-width="2.5"/><rect x="23" y="22" width="18" height="20" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5"/><g fill="currentColor"><circle cx="28" cy="28" r="1.4"/><circle cx="36" cy="28" r="1.4"/><circle cx="28" cy="36" r="1.4"/><circle cx="36" cy="36" r="1.4"/></g></g></symbol>
+    <symbol id="h-thermo" viewBox="0 0 64 64"><g transform="rotate(-25 32 32)"><rect x="27" y="5" width="10" height="40" rx="5" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="49" r="9" style="fill: var(--mark)" stroke="currentColor" stroke-width="2.5"/><path d="M32 46V20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g></symbol>
+    <symbol id="h-steth" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M14 6v18a13 13 0 0 0 26 0V6"/><path d="M27 37v8a10 10 0 0 0 20 0v-6"/></g><circle cx="47" cy="33" r="7" style="fill: var(--mark)" stroke="currentColor" stroke-width="2.5"/><g fill="currentColor"><circle cx="14" cy="6" r="3"/><circle cx="40" cy="6" r="3"/></g></symbol>
+    <symbol id="h-syringe" viewBox="0 0 64 64"><g transform="rotate(-40 32 32)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="18" y="25" width="28" height="14" rx="2" style="fill: var(--paper)"/><rect x="18" y="25" width="12" height="14" style="fill: var(--mark)" stroke="none"/><rect x="18" y="25" width="28" height="14" rx="2" fill="none"/><path d="M46 32h14M4 32h14M4 24v16M26 25v5M32 25v5M38 25v5"/></g></symbol>
+    <symbol id="h-heart" viewBox="0 0 64 64"><path d="M32 55 C10 41 5 27 13 18 a11 11 0 0 1 19 3 a11 11 0 0 1 19 -3 c8 9 3 23 -19 37z" style="fill: var(--paper)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 33h11l4-8 6 16 5-10 3 2h15" fill="none" stroke="#128A5A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 19.5l1.2-3.6A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9.5c0 2.5 3 5 5.5 5.5l1.2-1.3-1.9-1-.9.8c-1-.5-2-1.4-2.4-2.4l.8-.9-1-1.9z" fill="currentColor"/></symbol>
+  </svg>
+
+
+
+  <header class="top">
+    <div class="wrap wrap--wide top__in">
+      <a class="brand" href="admin.html" aria-label="HonestClaim cases">
+        <svg class="brand__mark" aria-hidden="true" viewBox="0 0 48 48"><use href="#i-logo"/></svg>
+        <span class="brand__name">Cases</span>
+      </a>
+      <span class="top__spacer"></span>
+      <button class="btn btn--small btn--line" type="button" id="sign-out" hidden>Sign out</button>
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <mask id="theme-eclipse"><rect x="-6" y="-6" width="36" height="36" fill="#fff"/><circle class="theme__shadow" cx="12" cy="12" r="5.6" fill="#000"/></mask>
+          </defs>
+          <g class="theme__rays">
+            <path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/>
+          </g>
+          <circle class="theme__body" cx="12" cy="12" r="4.6" mask="url(#theme-eclipse)"/>
+          <g class="theme__stars"><circle cx="19.6" cy="5" r="1.1"/><circle cx="17.2" cy="1.6" r=".7"/></g>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="band adm">
+    <!-- Sign in -->
+    <section class="wrap signin" id="signin" hidden>
+      <h1>Sign in to your cases</h1>
+      <p>We email you a sign-in link. Use the email on your Supabase account.</p>
+      <form id="signin-form" class="signin__form" novalidate>
+        <div class="field">
+          <label for="signin-email">Email</label>
+          <input id="signin-email" type="email" autocomplete="email" required>
+        </div>
+        <button class="btn" type="submit">Email me a sign-in link</button>
+      </form>
+      <p class="adm__msg" id="signin-msg" role="status"></p>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="wrap wrap--wide dash" id="dash" hidden>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="bar">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="bar__tools">
+        <input class="search" id="search" type="search" placeholder="Search ref, name, number, insurer" aria-label="Search cases">
+        <button class="btn btn--small btn--line" type="button" id="refresh">Refresh</button>
+        <button class="btn btn--small btn--line" type="button" id="export">Download CSV</button>
+        </div>
+      </div>
+
+      <p class="adm__msg" id="dash-msg" role="status"></p>
+      <div class="tablewrap">
+        <table class="cases">
+          <thead><tr>
+            <th>Ref</th><th>Received</th><th>Name</th><th>Insurer</th><th>Claim</th><th>Status</th><th>Next</th><th class="num">Recoverable</th><th>Files</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="empty" hidden>No cases here yet.</p>
+    </section>
+
+    <!-- Case panel -->
+    <dialog class="panel" id="panel" aria-labelledby="p-ref">
+      <form method="dialog" class="panel__in" id="case-form" novalidate>
+        <header class="panel__head">
+          <div>
+            <h2 id="p-ref"></h2>
+            <p class="panel__sub" id="p-sub"></p>
+          </div>
+          <button class="panel__close" value="cancel" aria-label="Close">×</button>
+        </header>
+
+        <div class="panel__quick">
+          <a class="btn btn--small btn--wa" id="p-wa" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg>WhatsApp</a>
+          <span class="panel__phone" id="p-phone"></span>
+        </div>
+
+        <section class="panel__sec">
+          <h3>Documents</h3>
+          <ul class="files" id="p-files"><li>Loading…</li></ul>
+          <p class="panel__note" id="p-del"></p>
+        </section>
+
+        <section class="panel__sec">
+          <h3>Progress</h3>
+          <ol class="steps-log" id="p-steps"></ol>
+        </section>
+
+        <section class="panel__sec">
+          <h3>Audit</h3>
+          <div class="grid2">
+            <div class="field"><label for="amount_claimed">Bill claimed (₹)</label><input id="amount_claimed" name="amount_claimed" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="amount_paid_by_insurer">Insurer paid (₹)</label><input id="amount_paid_by_insurer" name="amount_paid_by_insurer" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="amount_recoverable">Recoverable, our estimate (₹)</label><input id="amount_recoverable" name="amount_recoverable" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="amount_recovered">Actually recovered (₹)</label><input id="amount_recovered" name="amount_recovered" type="text" inputmode="decimal"></div>
+          </div>
+          <fieldset class="chips">
+            <legend>Deduction types</legend>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="room_rent"><span>Room rent cap / proportionate cut</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="non_payable"><span>Non-payable items / consumables</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="reasonable_customary"><span>Reasonable and customary</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="copay"><span>Co-payment</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="deductible"><span>Deductible</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="sub_limit"><span>Sub-limit (disease or procedure)</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="pre_post"><span>Pre/post hospitalisation</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="waiting_ped"><span>Pre-existing disease waiting</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="waiting_specific"><span>Specific disease waiting</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="waiting_initial"><span>30-day initial waiting</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="non_disclosure"><span>Non-disclosure</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="exclusion"><span>Policy exclusion</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="not_justified"><span>Admission not justified / OPD</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="documents"><span>Missing documents / delay</span></label>
+              <label class="chip"><input type="checkbox" name="deduction_types" value="other"><span>Other</span></label>
+          </fieldset>
+          <div class="grid2">
+            <div class="field"><label for="outcome">Outcome</label>
+              <select id="outcome" name="outcome">
+                <option value="">Not known yet</option>
+                <option value="pending">Grievance filed, waiting</option>
+                <option value="recovered_full">Recovered in full</option>
+                <option value="recovered_part">Recovered in part</option>
+                <option value="rejected">Insurer said no</option>
+                <option value="not_pursued">User didn't pursue</option>
+                <option value="no_case">Deductions were valid</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="4"></textarea></div>
+        </section>
+
+        <footer class="panel__foot">
+          <button class="btn" type="button" id="p-save">Save</button>
+          <span class="adm__msg" id="p-msg" role="status"></span>
+          <button class="linkbtn linkbtn--danger" type="button" id="p-delete">Delete case and files</button>
+        </footer>
+      </form>
+    </dialog>
+  </main>
+
+  <script src="js/main.js?v=12" defer></script>
+  <script src="js/admin.js?v=12" defer></script>
+</body>
+</html>
