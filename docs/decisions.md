@@ -1,6 +1,6 @@
 # HonestClaim: decisions log
 
-Last updated: 14 Nov 2026
+Last updated: 15 Nov 2026
 
 ## Owner and contact (for legal pages, upload form, WhatsApp button)
 - **Founder:** Chinmay Bokolia
@@ -8,6 +8,7 @@ Last updated: 14 Nov 2026
 - **WhatsApp:** +91 74280 78267
 - **Free estimate:** reply within 12 hours
 - **Full report:** delivered in 24 to 48 hours
+- **Not shown on the website (owner's choice, 15 Nov 2026):** the owner's name and the business address. The site names a "grievance officer" by role, reachable on WhatsApp and email.
 
 ## Decided
 - **Name:** HonestClaim. Searches found no company or product with this name. Nearest names are US-based and in different markets (Honest Care: prescription-drug denial appeals; Honest Policy: auto/home insurance comparison).
@@ -33,7 +34,7 @@ Last updated: 14 Nov 2026
 - Next: Razorpay ₹299 payment link, then launch checks.
 
 ## Pending
-- Owner: physical address for the contact page and Razorpay.
+- Check whether Razorpay or the Consumer Protection (E-Commerce) Rules require the grievance officer's name or the address on the site. If so, decide with the owner what to show.
 - Owner: Razorpay sign-up and KYC.
 - Lawyer consult on the disclaimer, terms and consent wording.
 - Remove the noindex header at launch.
