@@ -97,6 +97,15 @@ Deadlines: GRO reply due {date+14}; Ombudsman file by {date}
 
 ---
 
+## C4. Payment link (after the user replies YES)
+
+> Here's the payment link for the full report and grievance letter (₹299): https://rzp.io/rzp/honestclaim-report
+> Please enter your case reference **{ref}** on the page. Your report arrives on WhatsApp within 24 to 48 hours of payment.
+
+Payments show in Razorpay → Payment Pages → "HonestClaim full report", with the case reference against each payment. Mark the case "Paid" in the dashboard.
+
+---
+
 ## D. Full report (PDF, within 24–48 hours of payment)
 
 **Title:** Claim review for {name}: {insurer} claim {claim_no}

@@ -25,6 +25,7 @@ Last updated: 15 Nov 2026
 - **Case dashboard (15 Nov 2026):** private page at https://honestclaim.netlify.app/admin.html (not linked, noindex). Sign-in by Supabase email link; the `admin` Edge Function checks the sign-in and the allow-list in `private.settings.admin_emails`. Shows kill-criteria counters (uploads and payments in the last 21 days), due times (estimate 12 h, report 48 h), documents (10-minute links), progress steps, audit amounts, deduction types, outcome, notes, CSV export and delete.
 - **Audit kit (15 Nov 2026):** `claude/audit-kit/` in this project and `docs/audit-kit/` in the repo: workflow and house rules, IRDAI rules with sources, deduction playbook with Strong/Arguable/Valid verdicts, non-payable lists, templates (estimate, report, grievance letters), and `audit_calc.py`. Also proposed as the `honestclaim-audit` skill.
 - **New-case alerts (16 Nov 2026):** no Claude API key for now (owner's choice). A scheduled task, "HonestClaim new case check", runs hourly at :15. It marks new uploads as notified (`cases.notified_at`) and pushes one line per case to the owner's Claude app. The owner downloads the documents from the dashboard, drops them into a chat in this project, gets the audit and estimate (honestclaim-audit skill), and sends them on WhatsApp himself. The automatic-audit pieces built first (`audits` table, upload trigger, retry job) are switched off (`private.settings` auto_audit = off, auto_send = off) until an API key is added.
+- **Payments (16 Nov 2026):** Razorpay account activated (individual, brand "Honestclaim"), website approved, settlements to the owner's SBI account. Support phone, email and contact link set. One reusable ₹299 Payment Page: https://rzp.io/rzp/honestclaim-report (pages.razorpay.com/honestclaim-report), with a required "Case reference (starts with HC-)" field, terms and refund links, and a thank-you message.
 - **About page (15 Nov 2026):** added for Razorpay; no owner name.
 - **Design (13 Nov 2026):** "the marked-up bill". Navy ink, highlighter yellow, pen-blue notes, Bricolage Grotesque. Chosen from five 3D hero directions.
 - **Interaction:** highlighter glow follows the cursor or finger; 3D in every section; moving health-themed props, ECG dividers and a deductions ticker. Motion stays on but is toned down under "reduce motion".
@@ -36,11 +37,11 @@ Last updated: 15 Nov 2026
 ## Status (15 Nov 2026)
 - Live and tested end to end: a real upload from the live site reached private storage, and the automatic deletion removed it.
 - Dashboard ready (16 Nov 2026): Supabase Site URL set to the dashboard page; the owner's GitHub/Supabase email is on the allow-list.
-- Next: Razorpay ₹299 payment link, then launch checks.
+- Next: owner buys a domain, then launch (custom domain, remove noindex, redirects, visitor counting).
 
 ## Pending
 - Check whether Razorpay or the Consumer Protection (E-Commerce) Rules require the grievance officer's name or the address on the site. If so, decide with the owner what to show.
-- Owner: Razorpay sign-up and KYC.
+- If Razorpay asks for the business name on the site: add "HonestClaim is operated by Chinmay Bokolia" to the Terms page only.
 - Lawyer consult on the disclaimer, terms and consent wording.
 - Remove the noindex header at launch.
 - Domain purchase (honestclaim.in preferred) and IP India trademark search in classes 36 and 45.
