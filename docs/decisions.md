@@ -34,7 +34,7 @@ Last updated: 15 Nov 2026
 
 ## Status (15 Nov 2026)
 - Live and tested end to end: a real upload from the live site reached private storage, and the automatic deletion removed it.
-- Dashboard built; sign-in needs the Supabase Auth Site URL set to the live site and the owner's Supabase account email added to the allow-list.
+- Dashboard ready (16 Nov 2026): Supabase Site URL set to the dashboard page; the owner's GitHub/Supabase email is on the allow-list.
 - Next: Razorpay ₹299 payment link, then launch checks.
 
 ## Pending
