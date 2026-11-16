@@ -1,5 +1,5 @@
 User-agent: *
-Disallow: /admin.html
-Disallow: /upload.html
+Disallow: /admin
+Disallow: /upload
 
 Sitemap: https://honestclaim.in/sitemap.xml

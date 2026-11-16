@@ -12,11 +12,13 @@
 /js/*
   Cache-Control: public, max-age=0, must-revalidate
 
-# Private pages stay out of search results.
-/admin.html
+# Private pages stay out of search results. Cloudflare serves pages without ".html", so rules use the clean paths.
+/admin
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
-/upload.html
+/upload
+  X-Robots-Tag: noindex
+/404
   X-Robots-Tag: noindex
 
 # The project's pages.dev address is not the public site.
