@@ -6,8 +6,6 @@
 # Dependencies
 node_modules/
 
-# Netlify
-.netlify/
 
 # Supabase local
 supabase/.temp/

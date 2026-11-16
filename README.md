@@ -18,8 +18,8 @@ HonestClaim helps Indian health insurance policyholders whose claim was short-pa
 | Layer | Choice |
 |---|---|
 | Site | Static HTML, CSS and vanilla JS, mobile-first |
-| Hosting | Netlify (free `*.netlify.app` subdomain for now) |
-| Server code | Netlify Functions (signed upload URLs, scheduled cleanup) |
+| Hosting | Cloudflare Pages (free), custom domain honestclaim.in |
+| Server code | Supabase Edge Functions (`case`: uploads and daily cleanup; `admin`: owner dashboard) |
 | Database and storage | Supabase, Mumbai region (`ap-south-1`) |
 | Payments | Razorpay payment links |
 | Contact | WhatsApp click-to-chat |
@@ -28,16 +28,14 @@ HonestClaim helps Indian health insurance policyholders whose claim was short-pa
 
 ```
 honestclaim/
-├── site/                  # Everything Netlify publishes
+├── site/                  # Everything Cloudflare Pages publishes (incl. _headers, robots.txt, sitemap.xml)
 │   ├── index.html         # Landing page
 │   ├── upload.html        # Placeholder until the upload form is built
 │   ├── css/styles.css     # Mobile-first styles and design tokens
 │   ├── js/main.js         # Small enhancements only, no framework
 │   └── assets/            # Images, icons, favicon
-├── netlify/functions/     # Serverless functions (upload URLs, cleanup)
 ├── supabase/migrations/   # SQL for tables, storage policies, retention
 ├── docs/                  # Decisions, roadmap, copy drafts
-├── netlify.toml           # Build and headers config
 └── .env.example           # Environment variables (never commit real values)
 ```
 
@@ -49,21 +47,15 @@ No build step is needed. Open `site/index.html` in a browser, or serve the folde
 npx serve site
 ```
 
-Once Netlify Functions are added, use the Netlify CLI so they run locally as well:
-
-```bash
-npx netlify dev
-```
-
 ## Environment variables
 
-Copy `.env.example` to `.env` and fill in the values. Set the same values in the Netlify dashboard under **Site configuration → Environment variables**. Never commit `.env`.
+Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
 
 ## Deployment
 
-Live at **https://honestclaim.netlify.app**. Netlify deploys automatically from the `main` branch and publishes the `site/` folder. Every pull request gets a preview URL.
+Live at **https://honestclaim.in**. Cloudflare Pages deploys automatically from the `main` branch and publishes the `site/` folder (no build step). Security and cache headers are in `site/_headers`. Batch changes into one push: each push is one build.
 
-Until launch, `netlify.toml` sends `X-Robots-Tag: noindex` so search engines don't list the site. Remove that line at launch.
+The admin and upload pages are kept out of search results (`site/_headers`, `robots.txt`).
 
 ## Docs
 

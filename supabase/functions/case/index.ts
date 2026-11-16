@@ -25,8 +25,8 @@ const TYPES: Record<string, string> = {
   "image/heif": "heif",
 };
 const ALLOWED_ORIGINS = [
-  /^https:\/\/honestclaim\.netlify\.app$/,
-  /^https:\/\/[a-z0-9-]+--honestclaim\.netlify\.app$/,
+  /^https:\/\/(www\.)?honestclaim\.in$/,
+  /^https:\/\/([a-z0-9-]+\.)?honestclaim\.pages\.dev$/,
   /^http:\/\/localhost(:\d+)?$/,
 ];
 
@@ -42,7 +42,7 @@ function originOk(origin: string) {
 
 function headers(origin: string) {
   return {
-    "Access-Control-Allow-Origin": originOk(origin) ? origin : "https://honestclaim.netlify.app",
+    "Access-Control-Allow-Origin": originOk(origin) ? origin : "https://honestclaim.in",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "content-type, x-purge-token",
     "Vary": "Origin",

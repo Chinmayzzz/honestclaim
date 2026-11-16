@@ -1,0 +1,24 @@
+# Cloudflare Pages headers
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+
+# CSS and JS file names don't change between releases, so browsers check for a new version on each visit.
+/css/*
+  Cache-Control: public, max-age=0, must-revalidate
+/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Private pages stay out of search results.
+/admin.html
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+/upload.html
+  X-Robots-Tag: noindex
+
+# The project's pages.dev address is not the public site.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex

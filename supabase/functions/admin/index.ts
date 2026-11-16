@@ -13,8 +13,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BUCKET = "claim-documents";
 const ALLOWED_ORIGINS = [
-  /^https:\/\/honestclaim\.netlify\.app$/,
-  /^https:\/\/[a-z0-9-]+--honestclaim\.netlify\.app$/,
+  /^https:\/\/(www\.)?honestclaim\.in$/,
+  /^https:\/\/([a-z0-9-]+\.)?honestclaim\.pages\.dev$/,
   /^http:\/\/localhost(:\d+)?$/,
 ];
 const STATUSES = ["awaiting_upload", "uploaded", "estimate_sent", "paid", "report_sent", "closed"];
@@ -51,7 +51,7 @@ class Problem extends Error {
 function cors(origin: string) {
   const ok = ALLOWED_ORIGINS.some((r) => r.test(origin));
   return {
-    "Access-Control-Allow-Origin": ok ? origin : "https://honestclaim.netlify.app",
+    "Access-Control-Allow-Origin": ok ? origin : "https://honestclaim.in",
     "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",

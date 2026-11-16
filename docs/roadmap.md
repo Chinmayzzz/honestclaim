@@ -1,11 +1,11 @@
 # Roadmap
 
-Live site: https://honestclaim.netlify.app (deploys automatically from `main`; hidden from search engines until launch).
+Live site: https://honestclaim.in (Cloudflare Pages, deploys automatically from `main`).
 
 Each step ends with something that works. The site is built mobile-first throughout, because most visitors will arrive from WhatsApp on a phone.
 
 ## 1. Repo and skeleton ✅
-README, folder structure, Netlify config, env template, decisions log.
+README, folder structure, env template, decisions log.
 
 ## 2. Landing page copy ✅
 Write the words before the design. Sections:
@@ -40,7 +40,7 @@ Privacy policy, terms of use, refund policy, disclaimer. Razorpay checks for the
 ## 7. Supabase backend (Mumbai)
 - A private storage bucket, with no public read.
 - A `cases` table: insurer, deduction types, amount recoverable, paid, outcome, created_at, delete_after.
-- A Netlify Function issues signed upload URLs, so the service key never reaches the browser.
+- A Supabase Edge Function issues signed upload URLs, so the service key never reaches the browser.
 
 ## 8. Auto-deletion after 29 days
 A daily scheduled job deletes files and clears personal fields where `delete_after < now()`. The anonymised case stats are kept.
@@ -53,4 +53,4 @@ A daily scheduled job deletes files and clears personal fields where `delete_aft
 ## 10. Launch checks
 - Real-device test on Android Chrome and iPhone Safari.
 - An end-to-end test: upload, then confirm the file lands in Supabase and gets deleted on schedule.
-- Deploy to Netlify and share the link.
+- Deploy and share the link (now Cloudflare Pages on honestclaim.in).

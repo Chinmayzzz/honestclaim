@@ -24,7 +24,7 @@ The kit has five files. Read this one first, then use the others while working a
 
 ## Steps for each case
 
-**0. Pick up the case.** In the dashboard (honestclaim.netlify.app/admin.html), open the case and download the documents. Links last 10 minutes.
+**0. Pick up the case.** In the dashboard (honestclaim.in/admin.html), open the case and download the documents. Links last 10 minutes.
 
 **1. Intake (10 min).** Extract the fields in `4-templates.md` A into the case worksheet (B). If a document is missing or only a summary bill was sent, send WhatsApp C3 and pause. The 12-hour clock restarts when the user replies.
 
