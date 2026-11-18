@@ -3,6 +3,8 @@
 //   POST {action: "create", ...}   check the form, record the case, return one-time
 //                                  upload links (valid 2 hours) for each file
 //   POST {action: "complete", ...} confirm the files arrived; mark the case uploaded
+//   POST {action: "visit", ...}    count one visit: page, where the visitor came from,
+//                                  phone or computer. No IP, cookies or identifiers.
 //   POST {action: "purge"}         daily job: delete documents past their 29 days,
 //                                  abandoned uploads after 7 days, cases after 12 months
 //
@@ -87,6 +89,14 @@ function cleanWhatsapp(v: unknown) {
   return /^[6-9]\d{9}$/.test(d) ? d : null;
 }
 
+const SOURCE = /^[a-z0-9_.-]{1,40}$/;
+function cleanSource(v: unknown) {
+  return typeof v === "string" && SOURCE.test(v) ? v : null;
+}
+function cleanCampaign(v: unknown) {
+  return typeof v === "string" && /^[a-z0-9_.-]{1,60}$/.test(v) ? v : null;
+}
+
 class Problem extends Error {
   status: number;
   constructor(status: number, message: string) { super(message); this.status = status; }
@@ -133,6 +143,7 @@ async function create(body: Record<string, unknown>) {
     const { data, error } = await admin.from("cases").insert({
       ref: newRef(), name, whatsapp, insurer, claim_type: claimType,
       consent_version: CONSENT_VERSION, secret_hash: await sha256(secret),
+      source: cleanSource(body.source), campaign: cleanCampaign(body.campaign),
     }).select("id, ref").single();
     if (!error) row = data;
     else if (error.code !== "23505") throw error; // 23505: duplicate ref, try another
@@ -165,6 +176,21 @@ async function complete(body: Record<string, unknown>) {
   await admin.from("cases").update({ status: "uploaded", file_count: count, uploaded_at: new Date().toISOString() })
     .eq("id", id).eq("status", "awaiting_upload");
   return { ref: c.ref, file_count: count };
+}
+
+async function visit(body: Record<string, unknown>, origin: string) {
+  if (!origin) return { ok: false };
+  const path = typeof body.path === "string" && /^\/[A-Za-z0-9\/._-]{0,80}$/.test(body.path) ? body.path : "/";
+  const device = body.device === "mobile" || body.device === "desktop" ? body.device : null;
+  // Safety cap: ignore anything beyond 50,000 visits a day.
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { count } = await admin.from("visits").select("id", { count: "exact", head: true }).gte("created_at", since);
+  if ((count ?? 0) >= 50000) return { ok: true };
+  const { error } = await admin.from("visits").insert({
+    source: cleanSource(body.source) ?? "direct", campaign: cleanCampaign(body.campaign), path, device,
+  });
+  if (error) throw error;
+  return { ok: true };
 }
 
 async function removeFolder(id: string) {
@@ -205,6 +231,8 @@ async function purge(req: Request) {
     await admin.from("cases").delete().eq("id", c.id);
     cases++;
   }
+  // Visit counts after 12 months.
+  await admin.from("visits").delete().lt("created_at", yearAgo);
   return { files_deleted: files, cases_deleted: cases };
 }
 
@@ -220,6 +248,7 @@ Deno.serve(async (req) => {
   try {
     if (body.action === "create") return reply(await create(body), 200, origin);
     if (body.action === "complete") return reply(await complete(body), 200, origin);
+    if (body.action === "visit") return reply(await visit(body, origin), 200, origin);
     if (body.action === "purge") return reply(await purge(req), 200, origin);
     return reply({ error: "Please try again." }, 400, origin);
   } catch (e) {

@@ -404,3 +404,54 @@
     });
   });
 })();
+
+// ---------- Visit counter (no cookies, no third parties) ----------
+// Counts one visit per browser tab session: which page it started on, where the visitor
+// came from (a ?utm_source link, or the site that linked here) and phone or computer.
+// The source is kept in this tab's sessionStorage so an upload can say where it came from.
+(function () {
+  if (/^\/admin/.test(location.pathname)) return;
+  var FN = 'https://ostelutjsqabugyabqtf.supabase.co/functions/v1/case';
+  var KEY = 'hc_src';
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 40); }
+
+  var stored = null;
+  try { stored = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+  if (stored && stored.s) { window.hcSource = stored; return; } // already counted this visit
+
+  var p = new URLSearchParams(location.search);
+  var src = norm(p.get('utm_source') || p.get('ref'));
+  var med = norm(p.get('utm_medium'));
+  var camp = norm(p.get('utm_campaign')).slice(0, 60);
+  if (!src && p.get('gclid')) { src = 'google'; med = 'cpc'; }
+  if (src && /^(cpc|ppc|paid)$/.test(med)) src = (src + '_ads').slice(0, 40);
+  if (!src && document.referrer) {
+    var host = '';
+    try { host = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (e) {}
+    if (host && !/honestclaim/.test(host)) {
+      src = /(^|\.)(t\.co|x\.com|twitter\.com)$/.test(host) ? 'x'
+        : /(^|\.)reddit\.com$/.test(host) ? 'reddit'
+        : /(^|\.)google\./.test(host) ? 'google'
+        : /(^|\.)bing\.com$/.test(host) ? 'bing'
+        : /(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host) ? 'facebook'
+        : /(^|\.)instagram\.com$/.test(host) ? 'instagram'
+        : /(^|\.)(whatsapp\.com|wa\.me)$/.test(host) ? 'whatsapp'
+        : /(^|\.)(linkedin\.com|lnkd\.in)$/.test(host) ? 'linkedin'
+        : norm(host);
+    }
+  }
+  var rec = { s: src || 'direct', c: camp };
+  try { sessionStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) {}
+  window.hcSource = rec;
+
+  var ua = navigator.userAgent || '';
+  if (/bot|crawl|spider|slurp|preview|headless|lighthouse/i.test(ua)) return;
+  if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+  var mobile = /Mobi|Android|iPhone|iPad/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+  try {
+    fetch(FN, {
+      method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'visit', source: rec.s, campaign: rec.c || null, path: location.pathname.slice(0, 80), device: mobile ? 'mobile' : 'desktop' })
+    }).catch(function () {});
+  } catch (e) {}
+})();

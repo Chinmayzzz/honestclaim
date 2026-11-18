@@ -24,7 +24,9 @@
   var CLAIM = { short_paid: 'Short-paid', rejected: 'Rejected' };
 
   var $ = function (id) { return document.getElementById(id); };
-  var cases = [], tab = 'todo', current = null, session = null;
+  var cases = [], visits = [], tab = 'todo', current = null, session = null;
+  var SOURCE_NAMES = { x: 'X', reddit: 'Reddit', google: 'Google search', google_ads: 'Google ads', direct: 'Direct or unknown', whatsapp: 'WhatsApp', facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', bing: 'Bing' };
+  function sourceName(s) { return s ? (SOURCE_NAMES[s] || s) : 'Not recorded'; }
 
   // ---------- Session ----------
   function load() { try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; } }
@@ -174,9 +176,37 @@
     card('Uploads, last ' + WINDOW_DAYS + ' days', recent.length + ' / ' + UPLOAD_GOAL, 'Kill line: ' + UPLOAD_GOAL, recent.length / UPLOAD_GOAL * 100);
     card('Payments, last ' + WINDOW_DAYS + ' days', paid.length + ' / ' + PAID_GOAL,
       recent.length ? Math.round(paid.length / recent.length * 100) + '% of uploads paid' : 'Kill line: ' + PAID_GOAL, paid.length / PAID_GOAL * 100);
+    var totalVisits = visits.reduce(function (s, v) { return s + Number(v.visits || 0); }, 0);
+    var todayKey = new Date(Date.now() + 5.5 * HOUR).toISOString().slice(0, 10);
+    var today = visits.filter(function (v) { return String(v.day) === todayKey; }).reduce(function (s, v) { return s + Number(v.visits || 0); }, 0);
+    card('Visitors, last ' + WINDOW_DAYS + ' days', String(totalVisits), 'Today ' + today + (totalVisits ? ', ' + Math.round(recent.length / totalVisits * 1000) / 10 + '% uploaded' : ''));
     card('Estimates to send', String(est.length), 'Within 12 h of upload', null, est.some(function (c) { return next(c).tone === 'late'; }) ? 'late' : est.length ? 'todo' : '');
     card('Reports to send', String(rep.length), 'Within 48 h of payment', null, rep.some(function (c) { return next(c).tone === 'late'; }) ? 'late' : rep.length ? 'todo' : '');
     card('Found for users', rupees(found), got ? rupees(got) + ' actually recovered' : 'Recovered: not reported yet');
+  }
+
+  function sources() {
+    var since = Date.now() - WINDOW_DAYS * 24 * HOUR;
+    var by = {};
+    function row(k) { return by[k] || (by[k] = { visits: 0, uploads: 0, paid: 0 }); }
+    visits.forEach(function (v) { row(v.source).visits += Number(v.visits || 0); });
+    cases.forEach(function (c) {
+      if (c.status === 'awaiting_upload' || new Date(c.uploaded_at || c.created_at) < since) return;
+      var r = row(c.source || '');
+      r.uploads++; if (c.paid) r.paid++;
+    });
+    var keys = Object.keys(by).sort(function (a, b) { return (by[b].visits - by[a].visits) || (by[b].uploads - by[a].uploads); });
+    var body = $('src-rows'); body.innerHTML = '';
+    keys.forEach(function (k) {
+      var r = by[k], tr = el('tr');
+      tr.appendChild(el('td', null, sourceName(k)));
+      tr.appendChild(el('td', 'num', String(r.visits)));
+      tr.appendChild(el('td', 'num', String(r.uploads)));
+      tr.appendChild(el('td', 'num', String(r.paid)));
+      tr.appendChild(el('td', 'num', r.visits ? Math.round(r.uploads / r.visits * 1000) / 10 + '%' : '—'));
+      body.appendChild(tr);
+    });
+    $('src-empty').hidden = keys.length > 0;
   }
 
   function tabs() {
@@ -235,10 +265,10 @@
   function refresh() {
     $('dash-msg').textContent = 'Loading…';
     return api({ action: 'list' }).then(function (d) {
-      cases = d.cases || [];
+      cases = d.cases || []; visits = d.visits || [];
       $('dash-msg').textContent = '';
       $('signin').hidden = true; $('dash').hidden = false; $('sign-out').hidden = false;
-      kpis(); tabs(); rows();
+      kpis(); sources(); tabs(); rows();
     }).catch(fail);
   }
 
@@ -251,7 +281,7 @@
   $('search').addEventListener('input', rows);
   $('refresh').addEventListener('click', refresh);
   $('export').addEventListener('click', function () {
-    var cols = ['ref', 'created_at', 'uploaded_at', 'name', 'whatsapp', 'insurer', 'claim_type', 'status', 'deduction_types',
+    var cols = ['ref', 'created_at', 'uploaded_at', 'name', 'whatsapp', 'insurer', 'claim_type', 'source', 'campaign', 'status', 'deduction_types',
       'amount_claimed', 'amount_paid_by_insurer', 'amount_recoverable', 'amount_recovered', 'paid', 'paid_at',
       'estimate_sent_at', 'report_sent_at', 'outcome', 'notes'];
     var esc = function (v) { v = Array.isArray(v) ? v.join('; ') : v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -285,7 +315,7 @@
   function fill() {
     var c = current;
     $('p-ref').textContent = c.ref + ' · ' + c.name;
-    $('p-sub').textContent = c.insurer + ' · ' + (CLAIM[c.claim_type] || '') + ' · ' + (STATUS[c.status] || c.status);
+    $('p-sub').textContent = c.insurer + ' · ' + (CLAIM[c.claim_type] || '') + ' · ' + (STATUS[c.status] || c.status) + ' · from ' + sourceName(c.source);
     $('p-phone').textContent = '+91 ' + c.whatsapp.slice(0, 5) + ' ' + c.whatsapp.slice(5);
     $('p-wa').href = WA + c.whatsapp + '?text=' + encodeURIComponent('Hi ' + c.name.split(' ')[0] + ', this is HonestClaim about your case ' + c.ref + '.');
     MONEY.forEach(function (k) { form.elements[k].value = c[k] == null ? '' : c[k]; });

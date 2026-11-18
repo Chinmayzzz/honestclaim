@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=12">
-  <link rel="stylesheet" href="css/admin.css?v=12">
+  <link rel="stylesheet" href="css/admin.css?v=13">
 </head>
 <body class="admin">
 
@@ -84,6 +84,17 @@
     <!-- Dashboard -->
     <section class="wrap wrap--wide dash" id="dash" hidden>
       <div class="kpis" id="kpis"></div>
+
+      <details class="sources" open>
+        <summary>Where visitors come from, last 21 days</summary>
+        <div class="tablewrap">
+          <table class="cases">
+            <thead><tr><th>Source</th><th class="num">Visitors</th><th class="num">Uploads</th><th class="num">Paid</th><th class="num">Upload rate</th></tr></thead>
+            <tbody id="src-rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="src-empty" hidden>No visits counted yet.</p>
+      </details>
 
       <div class="bar">
         <div class="tabs" role="tablist" id="tabs"></div>
@@ -184,7 +195,7 @@
     </dialog>
   </main>
 
-  <script src="js/main.js?v=12" defer></script>
-  <script src="js/admin.js?v=12" defer></script>
+  <script src="js/main.js?v=13" defer></script>
+  <script src="js/admin.js?v=13" defer></script>
 </body>
 </html>

@@ -212,6 +212,8 @@
       consent: true,
       consent_version: CONSENT_VERSION,
       website: f.website.value,
+      source: (window.hcSource && window.hcSource.s) || null,
+      campaign: (window.hcSource && window.hcSource.c) || null,
       files: meta
     }).then(function (res) {
       pending = { id: res.id, ref: res.ref, secret: res.secret, uploads: res.uploads, files: files, done: files.map(function () { return false; }) };

@@ -4,7 +4,7 @@
 // the token with Supabase Auth, then checks the email against private.settings
 // "admin_emails". Only then does it read or change cases with the service role.
 //
-//   POST {action: "list"}                       all cases, newest first, plus counts
+//   POST {action: "list"}                       all cases, newest first, plus visits per day and source (21 days)
 //   POST {action: "files", id}                  file names with 10-minute view links
 //   POST {action: "update", id, fields}         change tracking fields
 //   POST {action: "delete", id}                 delete a case and its files (data requests)
@@ -34,7 +34,7 @@ const EDITABLE: Record<string, "text" | "num" | "bool" | "time" | "list" | "stat
   report_sent_at: "time",
 };
 const COLUMNS =
-  "id, ref, created_at, name, whatsapp, insurer, claim_type, status, file_count, uploaded_at, delete_after, files_deleted_at, deduction_types, amount_claimed, amount_paid_by_insurer, amount_recoverable, amount_recovered, paid, paid_at, estimate_sent_at, report_sent_at, outcome, notes, updated_at";
+  "id, ref, created_at, name, whatsapp, insurer, claim_type, status, file_count, uploaded_at, delete_after, files_deleted_at, deduction_types, amount_claimed, amount_paid_by_insurer, amount_recoverable, amount_recovered, paid, paid_at, estimate_sent_at, report_sent_at, outcome, notes, updated_at, source, campaign";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
@@ -112,7 +112,8 @@ async function handle(body: Record<string, unknown>) {
   if (body.action === "list") {
     const { data, error } = await db.from("cases").select(COLUMNS).order("created_at", { ascending: false }).limit(1000);
     if (error) throw new Problem("Could not load cases.", 500);
-    return { cases: data };
+    const { data: visits } = await db.rpc("visit_stats", { p_days: 21 });
+    return { cases: data, visits: visits ?? [] };
   }
 
   if (body.action === "files") {
