@@ -70,12 +70,12 @@ async function caseFor(ref: unknown, secret: unknown) {
 }
 
 // Issue (or re-issue) the private kit link. Only the hash is stored.
-export async function issueKit(caseId: string) {
+export async function issueKit(caseId: string, base = SITE) {
   const t = token();
   const expires = new Date(Date.now() + KIT_DAYS * 24 * 3600 * 1000).toISOString();
   const { error } = await db.from("cases").update({ kit_token_hash: await sha256(t), kit_expires_at: expires }).eq("id", caseId);
   if (error) throw error;
-  return `${SITE}/kit?t=${t}`;
+  return `${base}/kit?t=${t}`;
 }
 
 async function markPaid(caseId: string, p: { payment_id: string; order_id: string | null; amount: number; method: string }) {
@@ -108,7 +108,7 @@ async function order(body: Record<string, unknown>) {
   return { key: KEY_ID, order_id: o.id, amount: PRICE_PAISE, name: c.name, contact: "+91" + c.whatsapp, ref: c.ref };
 }
 
-async function verify(body: Record<string, unknown>) {
+async function verify(body: Record<string, unknown>, origin: string) {
   const c = await caseFor(body.ref, body.secret);
   const oid = String(body.razorpay_order_id || ""), pid = String(body.razorpay_payment_id || ""), sig = String(body.razorpay_signature || "");
   if (!KEY_SECRET || !oid || !pid || !sig) throw new Problem(400, "We could not confirm the payment. Message us on WhatsApp with your reference.");
@@ -117,7 +117,9 @@ async function verify(body: Record<string, unknown>) {
   await db.from("payments").upsert({ razorpay_payment_id: pid, razorpay_order_id: oid, case_id: c.id, ref_entered: c.ref, amount: PRICE_PAISE / 100, method: "website" },
     { onConflict: "razorpay_payment_id", ignoreDuplicates: true });
   await markPaid(c.id, { payment_id: pid, order_id: oid, amount: PRICE_PAISE / 100, method: "website" });
-  return { kit_url: await issueKit(c.id) };
+  // Send the customer back to the site they paid on (live site, or a preview while testing).
+  const base = origin && !origin.startsWith("http://localhost") && ALLOWED_ORIGINS.some((r) => r.test(origin)) ? origin : SITE;
+  return { kit_url: await issueKit(c.id, base) };
 }
 
 function refIn(notes: unknown) {
@@ -184,7 +186,7 @@ Deno.serve(async (req) => {
   if (!ALLOWED_ORIGINS.some((r) => r.test(origin))) return new Response(JSON.stringify({ error: "Not allowed." }), { status: 403, headers: h });
   try {
     const body = await req.json();
-    const out = body.action === "order" ? await order(body) : body.action === "verify" ? await verify(body) : null;
+    const out = body.action === "order" ? await order(body) : body.action === "verify" ? await verify(body, origin) : null;
     if (!out) throw new Problem(400, "Please try again.");
     return new Response(JSON.stringify(out), { status: 200, headers: h });
   } catch (e) {
