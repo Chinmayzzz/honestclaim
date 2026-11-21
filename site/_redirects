@@ -1,0 +1,3 @@
+# The document upload was retired on 21 Nov 2026: the free check replaces it.
+/upload       /check  301
+/upload.html  /check  301

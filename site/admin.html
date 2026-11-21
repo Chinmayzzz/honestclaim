@@ -89,11 +89,22 @@
         <summary>Where visitors come from, last 21 days</summary>
         <div class="tablewrap">
           <table class="cases">
-            <thead><tr><th>Source</th><th class="num">Visitors</th><th class="num">Uploads</th><th class="num">Paid</th><th class="num">Upload rate</th></tr></thead>
+            <thead><tr><th>Source</th><th class="num">Visitors</th><th class="num">Checks</th><th class="num">Paid</th><th class="num">Check rate</th></tr></thead>
             <tbody id="src-rows"></tbody>
           </table>
         </div>
         <p class="empty" id="src-empty" hidden>No visits counted yet.</p>
+      </details>
+
+      <details class="sources" id="pay-issues" hidden open>
+        <summary>Payments that need a look</summary>
+        <div class="tablewrap">
+          <table class="cases">
+            <thead><tr><th>When</th><th>Payment</th><th>Reference typed</th><th class="num">Amount</th><th>Problem</th></tr></thead>
+            <tbody id="pay-rows"></tbody>
+          </table>
+        </div>
+        <p class="panel__note">Match these in Razorpay → Payments. If you find the case, open it here, tick it paid with “Mark done” and send the kit link.</p>
       </details>
 
       <div class="bar">
@@ -130,10 +141,17 @@
 
         <div class="panel__quick">
           <a class="btn btn--small btn--wa" id="p-wa" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg>WhatsApp</a>
+          <a class="btn btn--small btn--line" id="p-paylink" target="_blank" rel="noopener">Send payment link</a>
+          <button class="btn btn--small btn--line" type="button" id="p-kit">Send kit link</button>
           <span class="panel__phone" id="p-phone"></span>
         </div>
 
-        <section class="panel__sec">
+        <section class="panel__sec" id="p-check-sec" hidden>
+          <h3>Free check and kit</h3>
+          <div id="p-check"></div>
+        </section>
+
+        <section class="panel__sec" id="p-docs-sec">
           <h3>Documents</h3>
           <ul class="files" id="p-files"><li>Loading…</li></ul>
           <p class="panel__note" id="p-del"></p>
@@ -195,7 +213,7 @@
     </dialog>
   </main>
 
-  <script src="js/main.js?v=13" defer></script>
-  <script src="js/admin.js?v=13" defer></script>
+  <script src="js/main.js?v=14" defer></script>
+  <script src="js/admin.js?v=14" defer></script>
 </body>
 </html>

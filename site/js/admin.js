@@ -14,13 +14,16 @@
   var WINDOW_DAYS = 21, UPLOAD_GOAL = 100, PAID_GOAL = 20; // kill criteria
 
   var STATUS = {
-    awaiting_upload: 'Upload unfinished', uploaded: 'New', estimate_sent: 'Estimate sent',
-    paid: 'Paid', report_sent: 'Report sent', closed: 'Closed'
+    awaiting_upload: 'Upload unfinished', uploaded: 'New upload', estimate_sent: 'Estimate sent',
+    checked: 'Free check', paid: 'Kit paid', report_ready: 'Report generated', report_sent: 'Report sent', closed: 'Closed'
   };
   var TABS = [
-    ['todo', 'To do'], ['uploaded', 'New'], ['estimate_sent', 'Estimate sent'], ['paid', 'Paid'],
-    ['report_sent', 'Report sent'], ['closed', 'Closed'], ['all', 'All']
+    ['todo', 'To do'], ['checked', 'Free checks'], ['paid', 'Paid, kit not used'], ['report_ready', 'Reports generated'],
+    ['closed', 'Closed'], ['all', 'All']
   ];
+  var PAY_PAGE = 'https://rzp.io/rzp/honestclaim-report';
+  var VERDICT = { challengeable: 'Often challengeable', depends: 'Depends', valid: 'Usually valid' };
+  var events = [], payments = [];
   var CLAIM = { short_paid: 'Short-paid', rejected: 'Rejected' };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -132,6 +135,14 @@
   function next(c) {
     var now = Date.now();
     if (c.status === 'awaiting_upload') return { text: 'Upload not finished', tone: 'quiet' };
+    if (c.status === 'checked') return { text: c.check_result && c.check_result.overall === 'worth_challenging' ? 'Looks worth challenging; not paid yet' : 'Not paid yet', tone: 'quiet' };
+    if (c.status === 'paid' && !c.report_generated_at) {
+      return c.payment_method === 'payment_page'
+        ? { text: 'Paid by link: send the kit link', tone: 'todo', todo: true }
+        : { text: 'Paid; kit not used yet', tone: 'quiet' };
+    }
+    if (c.status === 'report_ready') return c.outcome && c.outcome !== 'pending'
+      ? { text: 'Close the case', tone: 'quiet' } : { text: 'Ask about the outcome later', tone: 'quiet' };
     if (c.status === 'uploaded') {
       var due = new Date(c.uploaded_at || c.created_at).getTime() + 12 * HOUR - now;
       return due > 0 ? { text: 'Estimate due in ' + hrs(due / HOUR), tone: due < 3 * HOUR ? 'warn' : 'todo', todo: true }
@@ -160,8 +171,9 @@
     var real = cases.filter(function (c) { return c.status !== 'awaiting_upload'; });
     var recent = real.filter(function (c) { return new Date(c.uploaded_at || c.created_at) >= since; });
     var paid = recent.filter(function (c) { return c.paid; });
-    var est = cases.filter(function (c) { return c.status === 'uploaded'; });
-    var rep = cases.filter(function (c) { return c.status === 'paid'; });
+    var unused = cases.filter(function (c) { return c.status === 'paid' && !c.report_generated_at; });
+    var issues = payments.filter(function (p) { return p.flag; });
+    function ev(k) { return events.filter(function (e) { return e.kind === k; }).reduce(function (a, e) { return a + Number(e.n || 0); }, 0); }
     var found = real.reduce(function (s, c) { return s + (Number(c.amount_recoverable) || 0); }, 0);
     var got = real.reduce(function (s, c) { return s + (Number(c.amount_recovered) || 0); }, 0);
     var box = $('kpis'); box.innerHTML = '';
@@ -173,15 +185,16 @@
       if (sub) k.appendChild(el('span', 'kpi__sub', sub));
       box.appendChild(k);
     }
-    card('Uploads, last ' + WINDOW_DAYS + ' days', recent.length + ' / ' + UPLOAD_GOAL, 'Kill line: ' + UPLOAD_GOAL, recent.length / UPLOAD_GOAL * 100);
-    card('Payments, last ' + WINDOW_DAYS + ' days', paid.length + ' / ' + PAID_GOAL,
-      recent.length ? Math.round(paid.length / recent.length * 100) + '% of uploads paid' : 'Kill line: ' + PAID_GOAL, paid.length / PAID_GOAL * 100);
+    card('Free checks, last ' + WINDOW_DAYS + ' days', recent.length + ' / ' + UPLOAD_GOAL, 'Kill line: ' + UPLOAD_GOAL, recent.length / UPLOAD_GOAL * 100);
+    card('Kit sales, last ' + WINDOW_DAYS + ' days', paid.length + ' / ' + PAID_GOAL,
+      recent.length ? Math.round(paid.length / recent.length * 100) + '% of checks paid' : 'Kill line: ' + PAID_GOAL, paid.length / PAID_GOAL * 100);
     var totalVisits = visits.reduce(function (s, v) { return s + Number(v.visits || 0); }, 0);
     var todayKey = new Date(Date.now() + 5.5 * HOUR).toISOString().slice(0, 10);
     var today = visits.filter(function (v) { return String(v.day) === todayKey; }).reduce(function (s, v) { return s + Number(v.visits || 0); }, 0);
-    card('Visitors, last ' + WINDOW_DAYS + ' days', String(totalVisits), 'Today ' + today + (totalVisits ? ', ' + Math.round(recent.length / totalVisits * 1000) / 10 + '% uploaded' : ''));
-    card('Estimates to send', String(est.length), 'Within 12 h of upload', null, est.some(function (c) { return next(c).tone === 'late'; }) ? 'late' : est.length ? 'todo' : '');
-    card('Reports to send', String(rep.length), 'Within 48 h of payment', null, rep.some(function (c) { return next(c).tone === 'late'; }) ? 'late' : rep.length ? 'todo' : '');
+    card('Visitors, last ' + WINDOW_DAYS + ' days', String(totalVisits), 'Today ' + today + (totalVisits ? ', ' + Math.round(recent.length / totalVisits * 1000) / 10 + '% did the check' : ''));
+    card('Funnel, last ' + WINDOW_DAYS + ' days', ev('check_start') + ' → ' + recent.length + ' → ' + ev('checkout_open') + ' → ' + paid.length, 'Started → finished check → opened payment → paid');
+    card('Payment issues', String(issues.length), issues.length ? 'See the list below' : 'All payments matched', null, issues.length ? 'late' : '');
+    card('Paid, kit not used', String(unused.length), 'Nudge on WhatsApp after a day', null, unused.some(function (c) { return c.payment_method === 'payment_page'; }) ? 'todo' : '');
     card('Found for users', rupees(found), got ? rupees(got) + ' actually recovered' : 'Recovered: not reported yet');
   }
 
@@ -209,6 +222,22 @@
     $('src-empty').hidden = keys.length > 0;
   }
 
+  function payIssues() {
+    var bad = payments.filter(function (p) { return p.flag; });
+    $('pay-issues').hidden = !bad.length;
+    var body = $('pay-rows'); body.innerHTML = '';
+    var WHY = { no_match: 'No case with this reference', wrong_amount: 'Paid less than ₹99' };
+    bad.forEach(function (p) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, when(p.created_at)));
+      tr.appendChild(el('td', null, p.razorpay_payment_id));
+      tr.appendChild(el('td', null, p.ref_entered || '—'));
+      tr.appendChild(el('td', 'num', rupees(p.amount)));
+      tr.appendChild(el('td', null, WHY[p.flag] || p.flag));
+      body.appendChild(tr);
+    });
+  }
+
   function tabs() {
     var box = $('tabs'); box.innerHTML = '';
     TABS.forEach(function (t) {
@@ -224,6 +253,7 @@
   function match(c, t) {
     if (t === 'all') return true;
     if (t === 'todo') return !!next(c).todo;
+    if (t === 'paid') return c.status === 'paid' && !c.report_generated_at;
     return c.status === t;
   }
 
@@ -265,10 +295,10 @@
   function refresh() {
     $('dash-msg').textContent = 'Loading…';
     return api({ action: 'list' }).then(function (d) {
-      cases = d.cases || []; visits = d.visits || [];
+      cases = d.cases || []; visits = d.visits || []; events = d.events || []; payments = d.payments || [];
       $('dash-msg').textContent = '';
       $('signin').hidden = true; $('dash').hidden = false; $('sign-out').hidden = false;
-      kpis(); sources(); tabs(); rows();
+      kpis(); sources(); payIssues(); tabs(); rows();
     }).catch(fail);
   }
 
@@ -283,7 +313,7 @@
   $('export').addEventListener('click', function () {
     var cols = ['ref', 'created_at', 'uploaded_at', 'name', 'whatsapp', 'insurer', 'claim_type', 'source', 'campaign', 'status', 'deduction_types',
       'amount_claimed', 'amount_paid_by_insurer', 'amount_recoverable', 'amount_recovered', 'paid', 'paid_at',
-      'estimate_sent_at', 'report_sent_at', 'outcome', 'notes'];
+      'estimate_sent_at', 'report_sent_at', 'payment_method', 'amount_paid', 'report_generated_at', 'outcome', 'notes'];
     var esc = function (v) { v = Array.isArray(v) ? v.join('; ') : v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var csv = [cols.join(',')].concat(cases.map(function (c) { return cols.map(function (k) { return esc(c[k]); }).join(','); })).join('\n');
     var a = document.createElement('a');
@@ -303,6 +333,13 @@
     { key: 'report_sent_at', label: 'Report and letter sent', status: 'report_sent', back: 'paid' }
   ];
 
+  var STEPS_V2 = [
+    { key: 'created_at', label: 'Free check done', fixed: true },
+    { key: 'paid_at', label: 'Paid ₹99 for the kit', status: 'paid', back: 'checked' },
+    { key: 'report_generated_at', label: 'Report and letter generated', fixed: true }
+  ];
+  function v2(c) { return !c.uploaded_at && c.status !== 'awaiting_upload'; }
+
   function open(id) {
     current = cases.filter(function (c) { return c.id === id; })[0];
     if (!current) return;
@@ -317,14 +354,29 @@
     $('p-ref').textContent = c.ref + ' · ' + c.name;
     $('p-sub').textContent = c.insurer + ' · ' + (CLAIM[c.claim_type] || '') + ' · ' + (STATUS[c.status] || c.status) + ' · from ' + sourceName(c.source);
     $('p-phone').textContent = '+91 ' + c.whatsapp.slice(0, 5) + ' ' + c.whatsapp.slice(5);
-    $('p-wa').href = WA + c.whatsapp + '?text=' + encodeURIComponent('Hi ' + c.name.split(' ')[0] + ', this is HonestClaim about your case ' + c.ref + '.');
+    var first = c.name.split(' ')[0];
+    $('p-wa').href = WA + c.whatsapp + '?text=' + encodeURIComponent('Hi ' + first + ', this is HonestClaim about your case ' + c.ref + '.');
+    $('p-paylink').href = WA + c.whatsapp + '?text=' + encodeURIComponent('Hi ' + first + ', here is the payment link for the HonestClaim audit kit (₹99): ' + PAY_PAGE + '\nPlease enter your case reference ' + c.ref + ' on the page. Once it is paid, we will send your private kit link here.');
+    $('p-paylink').hidden = !!c.paid;
+    $('p-kit').hidden = !c.paid;
+    $('p-docs-sec').hidden = v2(c) && !c.file_count;
+    var chk = $('p-check'); chk.innerHTML = '';
+    $('p-check-sec').hidden = !c.check_result && !c.kit_result;
+    if (c.check_result) {
+      var ul = el('ul', 'files');
+      (c.check_result.points || []).forEach(function (pt) { ul.appendChild(el('li', null, pt.title + ': ' + (VERDICT[pt.verdict] || pt.verdict))); });
+      chk.appendChild(el('p', 'panel__note', 'Check: ' + (c.cashless === true ? 'cashless' : c.cashless === false ? 'reimbursement' : '') + (c.check_result.disputed ? ' · in dispute ' + rupees(c.check_result.disputed) : '')));
+      chk.appendChild(ul);
+    }
+    if (c.paid) chk.appendChild(el('p', 'panel__note', 'Paid ' + rupees(c.amount_paid) + ' via ' + (c.payment_method === 'payment_page' ? 'payment link' : c.payment_method === 'website' ? 'website' : 'manual') + (c.razorpay_payment_id ? ' · ' + c.razorpay_payment_id : '') + (c.kit_expires_at ? ' · kit link valid to ' + when(c.kit_expires_at) : '')));
+    if (c.kit_result && c.kit_result.totals) chk.appendChild(el('p', 'panel__note', 'Kit result: ' + rupees(c.kit_result.totals.low) + '–' + rupees(c.kit_result.totals.high) + ' may be recoverable · ' + (c.kit_result.rows || []).length + ' lines checked'));
     MONEY.forEach(function (k) { form.elements[k].value = c[k] == null ? '' : c[k]; });
     form.elements.outcome.value = c.outcome || '';
     form.elements.notes.value = c.notes || '';
     Array.prototype.forEach.call(form.querySelectorAll('input[name="deduction_types"]'), function (b) {
       b.checked = (c.deduction_types || []).indexOf(b.value) >= 0;
     });
-    $('p-del').textContent = c.files_deleted_at ? 'Files were deleted on ' + when(c.files_deleted_at) + '.'
+    $('p-del').textContent = !c.file_count ? '' : c.files_deleted_at ? 'Files were deleted on ' + when(c.files_deleted_at) + '.'
       : 'Files are deleted automatically on ' + new Date(c.delete_after).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }) + '.';
     steps();
   }
@@ -332,12 +384,13 @@
   function steps() {
     var c = current, box = $('p-steps'); box.innerHTML = '';
     var firstOpen = true;
-    STEPS.forEach(function (s, i) {
+    var LIST = v2(c) ? STEPS_V2 : STEPS;
+    LIST.forEach(function (s, i) {
       var li = el('li', c[s.key] ? 'is-done' : '');
       li.appendChild(el('span', 'steps-log__label', s.label));
       li.appendChild(el('span', 'steps-log__when', c[s.key] ? when(c[s.key]) : ''));
       if (!s.fixed) {
-        var nextKey = STEPS[i + 1] && STEPS[i + 1].key;
+        var nextKey = LIST[i + 1] && LIST[i + 1].key;
         if (!c[s.key] && firstOpen && c.status !== 'awaiting_upload') {
           firstOpen = false;
           var b = el('button', 'btn btn--small', 'Mark done');
@@ -366,7 +419,7 @@
     var cb = el('button', c.status === 'closed' ? 'linkbtn' : 'btn btn--small btn--line', c.status === 'closed' ? 'Reopen' : 'Close case');
     cb.type = 'button';
     cb.addEventListener('click', function () {
-      update({ status: c.status === 'closed' ? (c.report_sent_at ? 'report_sent' : c.paid_at ? 'paid' : c.estimate_sent_at ? 'estimate_sent' : 'uploaded') : 'closed' });
+      update({ status: c.status === 'closed' ? (v2(c) ? (c.report_generated_at ? 'report_ready' : c.paid ? 'paid' : 'checked') : c.report_sent_at ? 'report_sent' : c.paid_at ? 'paid' : c.estimate_sent_at ? 'estimate_sent' : 'uploaded') : 'closed' });
     });
     close.appendChild(cb);
     box.appendChild(close);
@@ -419,6 +472,19 @@
       msg.textContent = 'Saved.';
     }).catch(function (e) { if (e.message === 'signed-out') { panel.close(); return fail(e); } msg.textContent = e.message; });
   }
+
+  $('p-kit').addEventListener('click', function () {
+    var c = current, msg = $('p-msg');
+    var w = window.open('', '_blank');
+    msg.textContent = 'Creating a fresh kit link…';
+    api({ action: 'kit_link', id: c.id }).then(function (d) {
+      var text = 'Hi ' + c.name.split(' ')[0] + ', your HonestClaim audit kit for case ' + c.ref + ' is ready: ' + d.kit_url + '\nKeep your settlement letter, hospital bill and policy next to you. The link is private and works for 30 days.';
+      var url = WA + c.whatsapp + '?text=' + encodeURIComponent(text);
+      if (w) w.location = url; else location.href = url;
+      msg.textContent = 'Kit link created. Any older link for this case no longer works.';
+      c.kit_expires_at = d.expires_at; fill();
+    }).catch(function (e) { if (w) w.close(); msg.textContent = e.message; });
+  });
 
   $('p-save').addEventListener('click', function () {
     try { update(collect()); } catch (e) { $('p-msg').textContent = e.message; }

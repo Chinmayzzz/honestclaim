@@ -8,6 +8,7 @@
 //   POST {action: "files", id}                  file names with 10-minute view links
 //   POST {action: "update", id, fields}         change tracking fields
 //   POST {action: "delete", id}                 delete a case and its files (data requests)
+//   POST {action: "kit_link", id}               (re)issue the private kit link for a paid case, to send on WhatsApp
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -17,7 +18,8 @@ const ALLOWED_ORIGINS = [
   /^https:\/\/([a-z0-9-]+\.)?honestclaim\.pages\.dev$/,
   /^http:\/\/localhost(:\d+)?$/,
 ];
-const STATUSES = ["awaiting_upload", "uploaded", "estimate_sent", "paid", "report_sent", "closed"];
+const STATUSES = ["awaiting_upload", "uploaded", "estimate_sent", "checked", "paid", "report_ready", "report_sent", "closed"];
+const KIT_DAYS = 30;
 const OUTCOMES = ["", "pending", "recovered_full", "recovered_part", "rejected", "not_pursued", "no_case"];
 const EDITABLE: Record<string, "text" | "num" | "bool" | "time" | "list" | "status" | "outcome"> = {
   status: "status",
@@ -34,7 +36,7 @@ const EDITABLE: Record<string, "text" | "num" | "bool" | "time" | "list" | "stat
   report_sent_at: "time",
 };
 const COLUMNS =
-  "id, ref, created_at, name, whatsapp, insurer, claim_type, status, file_count, uploaded_at, delete_after, files_deleted_at, deduction_types, amount_claimed, amount_paid_by_insurer, amount_recoverable, amount_recovered, paid, paid_at, estimate_sent_at, report_sent_at, outcome, notes, updated_at, source, campaign";
+  "id, ref, created_at, name, whatsapp, insurer, claim_type, status, file_count, uploaded_at, delete_after, files_deleted_at, deduction_types, amount_claimed, amount_paid_by_insurer, amount_recoverable, amount_recovered, paid, paid_at, estimate_sent_at, report_sent_at, outcome, notes, updated_at, source, campaign, cashless, check_result, payment_method, amount_paid, razorpay_payment_id, kit_expires_at, report_generated_at, kit_result";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
@@ -113,7 +115,10 @@ async function handle(body: Record<string, unknown>) {
     const { data, error } = await db.from("cases").select(COLUMNS).order("created_at", { ascending: false }).limit(1000);
     if (error) throw new Problem("Could not load cases.", 500);
     const { data: visits } = await db.rpc("visit_stats", { p_days: 21 });
-    return { cases: data, visits: visits ?? [] };
+    const { data: events } = await db.rpc("event_stats", { p_days: 21 });
+    const { data: payments } = await db.from("payments").select("created_at, razorpay_payment_id, ref_entered, amount, method, flag, case_id")
+      .order("created_at", { ascending: false }).limit(200);
+    return { cases: data, visits: visits ?? [], events: events ?? [], payments: payments ?? [] };
   }
 
   if (body.action === "files") {
@@ -134,6 +139,20 @@ async function handle(body: Record<string, unknown>) {
     const { data, error } = await db.from("cases").update(fields).eq("id", id).select(COLUMNS).maybeSingle();
     if (error || !data) throw new Problem("Could not save.", 500);
     return { case: data };
+  }
+
+  if (body.action === "kit_link") {
+    const { data: c } = await db.from("cases").select("paid").eq("id", id).maybeSingle();
+    if (!c?.paid) throw new Problem("Mark the case paid first.");
+    const a = new Uint8Array(24);
+    crypto.getRandomValues(a);
+    const t = btoa(String.fromCharCode(...a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+    const hash = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const expires = new Date(Date.now() + KIT_DAYS * 24 * 3600 * 1000).toISOString();
+    const { error } = await db.from("cases").update({ kit_token_hash: hash, kit_expires_at: expires }).eq("id", id);
+    if (error) throw new Problem("Could not create the link.", 500);
+    return { kit_url: `https://honestclaim.in/kit?t=${t}`, expires_at: expires };
   }
 
   if (body.action === "delete") {

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Send your documents: HonestClaim</title>
-  <link rel="canonical" href="https://honestclaim.in/upload">
-  <meta name="description" content="Upload your settlement letter, hospital bill and policy for a free estimate.">
+  <title>Your audit kit: HonestClaim</title>
+  <link rel="canonical" href="https://honestclaim.in/kit">
+  <meta name="description" content="Your HonestClaim audit kit.">
   <meta name="theme-color" content="#EEF1F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0A1226" media="(prefers-color-scheme: dark)">
   <script>
@@ -25,6 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=11">
+  <link rel="stylesheet" href="css/kit.css?v=1">
 </head>
 <body>
 
@@ -57,7 +58,7 @@
         <a href="/#pricing">Pricing</a>
         <a href="/#questions">Questions</a>
       </nav>
-      <a class="btn btn--small" href="/upload">Check my claim</a>
+      <a class="btn btn--small" href="/check">Free check</a>
       <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <defs>
@@ -75,104 +76,17 @@
 
   <main id="main" class="band upload">
     <div class="wrap">
-      <div class="upload__head">
-        <h1>Send your claim documents</h1>
-        <p>Free estimate on WhatsApp within 12 hours. You pay only if you want the full report.</p>
+      <div class="upload__head no-print">
+        <h1>Your audit kit</h1>
+        <p id="kit-intro">Loading your kit…</p>
       </div>
-
-      <form class="claim" id="claim" novalidate>
-        <fieldset class="claim__part">
-          <legend>About you</legend>
-          <div class="field">
-            <label for="name">Your name</label>
-            <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
-          </div>
-          <div class="field">
-            <label for="whatsapp">WhatsApp number</label>
-            <div class="field__phone"><span aria-hidden="true">+91</span><input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile number" required></div>
-            <p class="field__help">We send the estimate here.</p>
-          </div>
-        </fieldset>
-
-        <fieldset class="claim__part">
-          <legend>About the claim</legend>
-          <div class="field">
-            <label for="insurer">Insurer</label>
-            <input id="insurer" name="insurer" type="text" list="insurers" maxlength="80" autocomplete="off" required>
-            <datalist id="insurers"><option value="Star Health"></option><option value="Niva Bupa"></option><option value="Care Health"></option><option value="HDFC ERGO"></option><option value="ICICI Lombard"></option><option value="Bajaj General"></option><option value="Aditya Birla Health"></option><option value="ManipalCigna"></option><option value="Tata AIG"></option><option value="SBI General"></option><option value="New India Assurance"></option><option value="United India Insurance"></option><option value="Oriental Insurance"></option><option value="National Insurance"></option><option value="Go Digit"></option><option value="Acko"></option><option value="Reliance General"></option><option value="Galaxy Health"></option><option value="Narayana Health Insurance"></option></datalist>
-          </div>
-          <div class="field">
-            <span class="field__label" id="type-label">What happened to the claim?</span>
-            <div class="choice" role="radiogroup" aria-labelledby="type-label">
-              <label class="choice__opt"><input type="radio" name="claim_type" value="short_paid" required><span>Paid less than the bill</span></label>
-              <label class="choice__opt"><input type="radio" name="claim_type" value="rejected"><span>Rejected</span></label>
-            </div>
-          </div>
-        </fieldset>
-
-        <fieldset class="claim__part">
-          <legend>Your three documents</legend>
-          <p class="claim__note">PDFs or clear phone photos. Add several photos if a document has more than one page. Up to 10 MB per file.</p>
-          <div class="drops">
-          <div class="drop" data-kind="letter">
-            <label class="drop__box" for="f-letter">
-              <span class="drop__title">Settlement or rejection letter</span>
-              <span class="drop__hint">From the insurer or TPA</span>
-              <span class="drop__btn">Choose files</span>
-            </label>
-            <input class="drop__input" id="f-letter" name="letter" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
-            <ul class="drop__list" aria-live="polite"></ul>
-          </div>
-          <div class="drop" data-kind="bill">
-            <label class="drop__box" for="f-bill">
-              <span class="drop__title">Final hospital bill</span>
-              <span class="drop__hint">Item-wise, not just the summary</span>
-              <span class="drop__btn">Choose files</span>
-            </label>
-            <input class="drop__input" id="f-bill" name="bill" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
-            <ul class="drop__list" aria-live="polite"></ul>
-          </div>
-          <div class="drop" data-kind="policy">
-            <label class="drop__box" for="f-policy">
-              <span class="drop__title">Policy document</span>
-              <span class="drop__hint">Full wording and schedule</span>
-              <span class="drop__btn">Choose files</span>
-            </label>
-            <input class="drop__input" id="f-policy" name="policy" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
-            <ul class="drop__list" aria-live="polite"></ul>
-          </div>
-          </div>
-        </fieldset>
-
-        <fieldset class="claim__part claim__consent">
-          <legend>Your consent</legend>
-          <div class="notice">
-            <p>We will use your name, WhatsApp number, claim details and the documents you upload, which include health information, only to audit this claim and to contact you about it.</p>
-            <p>Your documents are deleted 29 days after upload. Your contact details and a summary of the case are deleted after 12 months. You can withdraw consent or ask us to delete your data at any time on WhatsApp or by email, and you can complain to the Data Protection Board of India. Read the <a href="/privacy">privacy policy</a>.</p>
-          </div>
-          <label class="check"><input type="checkbox" name="consent" required><span>I agree to HonestClaim using my data as described above.</span></label>
-          <label class="check"><input type="checkbox" name="owner" required><span>I am 18 or older, and I am the policyholder or have their permission to share these documents.</span></label>
-        </fieldset>
-
-        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-
-        <p class="claim__error" id="claim-error" role="alert" hidden></p>
-        <div class="claim__send">
-          <button class="btn" type="submit" id="claim-send">Send documents</button>
-          <div class="progress" id="claim-progress" hidden><div class="progress__bar"><i></i></div><span class="progress__text" aria-live="polite"></span></div>
-        </div>
-        <p class="claim__small">By sending, you agree to our <a href="/terms">terms of service</a>.</p>
-      </form>
-
-      <div class="done" id="claim-done" hidden tabindex="-1">
-        <span class="done__tick" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-tick"/></svg></span>
-        <h2>Documents received</h2>
-        <p>Your case reference is <b class="done__ref" id="done-ref"></b>.</p>
-        <p>We will send your free estimate on WhatsApp within 12 hours. To make sure our message reaches you, send us a quick hello now.</p>
-        <a class="btn btn--wa" id="done-wa" href="https://wa.me/917428078267?text=Hi%20HonestClaim%2C%20I%20have%20a%20question%20about%20my%20health%20insurance%20claim."><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg>Message us on WhatsApp</a>
-      </div>
+      <p class="claim__error" id="kit-error" role="alert" hidden></p>
+      <nav class="kit__nav" id="kit-nav" aria-label="Kit steps" hidden></nav>
+      <form class="claim kit__form" id="kit-form" novalidate hidden></form>
+      <section class="report" id="report" hidden tabindex="-1"></section>
     </div>
   </main>
+  <a class="help" id="help" href="https://wa.me/917428078267" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg>Help on WhatsApp</a>
 
   <footer class="foot">
     <div class="wrap foot__in">
@@ -196,7 +110,7 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=13" defer></script>
-  <script src="js/upload.js?v=13" defer></script>
+  <script src="js/main.js?v=14" defer></script>
+  <script src="js/kit.js?v=1" defer></script>
 </body>
 </html>

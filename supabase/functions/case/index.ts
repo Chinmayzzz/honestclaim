@@ -3,6 +3,10 @@
 //   POST {action: "create", ...}   check the form, record the case, return one-time
 //                                  upload links (valid 2 hours) for each file
 //   POST {action: "complete", ...} confirm the files arrived; mark the case uploaded
+//   POST {action: "check", ...}    free check: tap answers in, instant verdicts out; records
+//                                  the case (status "checked") and returns its reference and a
+//                                  secret the browser keeps to start payment for this case
+//   POST {action: "event", ...}    funnel event (check_start, checkout_open), counted like a visit
 //   POST {action: "visit", ...}    count one visit: page, where the visitor came from,
 //                                  phone or computer. No IP, cookies or identifiers.
 //   POST {action: "purge"}         daily job: delete documents past their 29 days,
@@ -12,9 +16,11 @@
 // Edge Functions by Supabase and stays on the server.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { cleanAnswers, runCheck } from "./check.ts";
 
 const BUCKET = "claim-documents";
 const CONSENT_VERSION = "2026-11-14";
+const CHECK_CONSENT_VERSION = "2026-11-21";
 const MAX_FILE = 10 * 1024 * 1024; // 10 MB, matches the bucket limit
 const MAX_PER_KIND = 10;
 const KINDS = ["letter", "bill", "policy"] as const;
@@ -178,6 +184,58 @@ async function complete(body: Record<string, unknown>) {
   return { ref: c.ref, file_count: count };
 }
 
+async function limits(whatsapp: string) {
+  // 3 cases per number per day, 300 a day overall.
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const mine = await admin.from("cases").select("id", { count: "exact", head: true })
+    .eq("whatsapp", whatsapp).gte("created_at", since);
+  if ((mine.count ?? 0) >= 3) throw new Problem(429, "You have already done three checks from this number today. Message us on WhatsApp if you need another.");
+  const all = await admin.from("cases").select("id", { count: "exact", head: true }).gte("created_at", since);
+  if ((all.count ?? 0) >= 300) throw new Problem(429, "We are getting a lot of checks today. Please try again tomorrow, or message us on WhatsApp.");
+}
+
+async function check(body: Record<string, unknown>) {
+  if (body.website) throw new Problem(400, "Please try again.");
+  const name = cleanText(body.name, 2, 80);
+  if (!name) throw new Problem(400, "Enter your name.");
+  const whatsapp = cleanWhatsapp(body.whatsapp);
+  if (!whatsapp) throw new Problem(400, "Enter a 10-digit Indian mobile number for WhatsApp.");
+  const insurer = cleanText(body.insurer, 2, 80);
+  if (!insurer) throw new Problem(400, "Enter your insurer's name.");
+  if (body.consent !== true || body.consent_version !== CHECK_CONSENT_VERSION) throw new Problem(400, "Please tick the consent box to continue.");
+  const answers = cleanAnswers((body.answers ?? {}) as Record<string, unknown>);
+  if (typeof answers === "string") throw new Problem(400, answers);
+  await limits(whatsapp);
+
+  const result = runCheck(answers);
+  const secret = randomHex(24);
+  let row: { id: string; ref: string } | null = null;
+  for (let i = 0; i < 4 && !row; i++) {
+    const { data, error } = await admin.from("cases").insert({
+      ref: newRef(), name, whatsapp, insurer, claim_type: answers.claim_type, status: "checked",
+      consent_version: CHECK_CONSENT_VERSION, secret_hash: await sha256(secret),
+      cashless: answers.cashless, check_answers: answers, check_result: result,
+      deduction_types: answers.items, amount_claimed: answers.bill, amount_paid_by_insurer: answers.paid,
+      source: cleanSource(body.source), campaign: cleanCampaign(body.campaign),
+    }).select("id, ref").single();
+    if (!error) row = data;
+    else if (error.code !== "23505") throw error;
+  }
+  if (!row) throw new Error("could not create a case reference");
+  return { ref: row.ref, secret, result };
+}
+
+const EVENTS = ["check_start", "checkout_open"];
+async function event(body: Record<string, unknown>, origin: string) {
+  if (!origin || !EVENTS.includes(String(body.kind))) return { ok: false };
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { count } = await admin.from("visits").select("id", { count: "exact", head: true }).gte("created_at", since);
+  if ((count ?? 0) >= 50000) return { ok: true };
+  await admin.from("visits").insert({ kind: String(body.kind), source: cleanSource(body.source) ?? "direct",
+    campaign: cleanCampaign(body.campaign), path: "/check" });
+  return { ok: true };
+}
+
 async function visit(body: Record<string, unknown>, origin: string) {
   if (!origin) return { ok: false };
   const path = typeof body.path === "string" && /^\/[A-Za-z0-9\/._-]{0,80}$/.test(body.path) ? body.path : "/";
@@ -248,6 +306,8 @@ Deno.serve(async (req) => {
   try {
     if (body.action === "create") return reply(await create(body), 200, origin);
     if (body.action === "complete") return reply(await complete(body), 200, origin);
+    if (body.action === "check") return reply(await check(body), 200, origin);
+    if (body.action === "event") return reply(await event(body, origin), 200, origin);
     if (body.action === "visit") return reply(await visit(body, origin), 200, origin);
     if (body.action === "purge") return reply(await purge(req), 200, origin);
     return reply({ error: "Please try again." }, 400, origin);
