@@ -99,7 +99,7 @@
 .panel__sub { color: var(--soft); font-size: .9375rem; margin-top: .2rem; }
 .panel__close { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); font-size: 2rem; line-height: 1; cursor: pointer; border-radius: 8px; }
 .panel__close:hover { background: var(--card-front); }
-.panel__quick { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem 0; }
+.panel__quick { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: 1rem 1.5rem 0; }
 .panel__phone { font-weight: 600; font-variant-numeric: tabular-nums; }
 .btn--small.btn--wa svg { width: 1.1rem; height: 1.1rem; }
 .panel__sec { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--line); display: grid; gap: .9rem; }
@@ -135,3 +135,7 @@ body.admin::before { display: none; }
 .sources { margin-top: 1.5rem; }
 .sources summary { cursor: pointer; font-weight: 600; padding: .25rem 0; }
 .sources .tablewrap { max-width: 44rem; }
+
+/* v2: long funnel figures wrap instead of overflowing the card on phones */
+.kpi__value { overflow-wrap: anywhere; }
+@media (max-width: 30rem) { .panel__quick { padding-inline: 1rem; } .panel__quick .btn { flex: 1 1 auto; justify-content: center; } }

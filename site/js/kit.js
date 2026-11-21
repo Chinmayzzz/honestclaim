@@ -15,10 +15,11 @@
   var form = document.getElementById('kit-form');
   var report = document.getElementById('report');
   var help = document.getElementById('help');
-  var K = null, S = null, step = 0, DRAFT = 'hc_kit_' + t.slice(0, 12);
+  var K = null, S = null, step = 0, DRAFT = 'hc_kit_' + t.slice(0, 24);
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rupees(n) { return '₹' + Math.round(n || 0).toLocaleString('en-IN'); }
+  function range(lo, hi) { return lo > 0 ? rupees(lo) + (hi > lo ? '–' + rupees(hi) : '') : 'Up to ' + rupees(hi); }
   function nice(iso) { if (!iso) return ''; var d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function post(body) {
     return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -198,7 +199,7 @@
     var tot = r.totals, rej = r.claim_type === 'rejected';
     var summary = r.worth_challenging
       ? (rej ? 'From what you entered, the rejection of ' + rupees(r.deducted) + ' can be challenged on the grounds below.'
-             : 'Of the ' + rupees(r.deducted) + ' deducted, about ' + rupees(tot.low) + (tot.high > tot.low ? ' to ' + rupees(tot.high) : '') + ' may be recoverable. The rest follows your policy.')
+             : 'Of the ' + rupees(r.deducted) + ' deducted, ' + (tot.low > 0 ? 'about ' + rupees(tot.low) + (tot.high > tot.low ? ' to ' + rupees(tot.high) : '') : 'up to ' + rupees(tot.high)) + ' may be recoverable, depending on your documents. The rest follows your policy.')
       : 'From what you entered, the deductions follow your policy and the IRDAI rules. We don’t think a grievance would succeed, so we don’t recommend sending one. If you have documents that show otherwise, message us.';
     var tr = rows.map(function (x) {
       return '<div class="verdict"><div class="verdict__head"><span>' + esc(x.label) + (x.amount ? ' · ' + rupees(x.amount) : '') + '</span><span class="tag tag--' + x.verdict + '">' + VL[x.verdict] + '</span></div><p>' + esc(x.why) + '</p>' +
@@ -211,7 +212,7 @@
       '<div class="no-print kit__bar"><button class="btn" type="button" id="print">Download PDF / print</button><button class="btn btn--ghost" type="button" id="edit">Edit my answers</button></div>' +
       '<h2>Claim review: ' + esc(K.insurer) + ' · ' + esc(K.ref) + '</h2>' +
       '<p class="small">Prepared ' + nice(d.letter_date) + ' with the HonestClaim audit kit from the details you entered.</p>' +
-      '<div class="figure"><span>Summary</span><b>' + (r.worth_challenging ? rupees(tot.low) + (tot.high > tot.low ? '–' + rupees(tot.high) : '') : 'Deductions look valid') + '</b><span>' + esc(summary) + '</span></div>' +
+      '<div class="figure"><span>Summary</span><b>' + (r.worth_challenging ? range(tot.low, tot.high) : 'Deductions look valid') + '</b><span>' + esc(summary) + '</span></div>' +
       (r.notes || []).map(function (n) { return '<p class="warn">' + esc(n) + '</p>'; }).join('') +
       (!rej ? '<h3>Your claim at a glance</h3><table><tbody><tr><td>Hospital bill</td><td class="num">' + rupees(r.bill_total) + '</td></tr><tr><td>Paid by the insurer</td><td class="num">' + rupees(r.paid) + '</td></tr><tr><td>Deducted</td><td class="num">' + rupees(r.deducted) + '</td></tr>' +
         '<tr><td>Strong points</td><td class="num">' + rupees(tot.strong) + '</td></tr><tr><td>Arguable points</td><td class="num">' + rupees(tot.arguable) + '</td></tr><tr><td>Valid deductions</td><td class="num">' + rupees(tot.valid) + '</td></tr></tbody></table>' : '') +

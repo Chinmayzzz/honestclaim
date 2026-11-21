@@ -82,6 +82,9 @@ textarea.letter { width: 100%; min-height: 32rem; resize: vertical; }
 /* Sticky WhatsApp help */
 .help { position: fixed; right: 1rem; bottom: 1rem; z-index: 20; display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; padding: .6rem 1rem; border-radius: 999px; background: #128A5A; color: #FFFFFF; font-weight: 700; text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); }
 .help svg { width: 1.3rem; height: 1.3rem; }
+/* Keep the last lines of the page clear of the floating help button. */
+body:has(.help) { padding-bottom: 4.5rem; }
+@media (max-width: 30rem) { .help { right: .75rem; bottom: .75rem; min-height: 2.75rem; padding: .5rem .9rem; font-size: .9375rem; } }
 
 @media print {
   .top, .foot, .help, .kit__nav, .kit__form, .no-print, .skip { display: none !important; }

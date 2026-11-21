@@ -132,8 +132,8 @@ svg { display: block; }
   .brand__name { font-size: 1.1875rem; }
   .top .btn--small { padding-inline: .75rem; font-size: .9375rem; }
 }
-/* Small phones (under 384px): drop the logo mark so the bar fits on one line. */
-@media (max-width: 23.99rem) { .brand__mark { display: none; } .top__in { gap: .4rem; } }
+/* Very small phones (under 340px): drop the logo mark so the bar fits on one line. */
+@media (max-width: 21.24rem) { .brand__mark { display: none; } .top__in { gap: .4rem; } }
 
 @media (min-width: 60rem) {
   .top__nav { display: flex; gap: 2.25rem; margin-right: 1.5rem; }
