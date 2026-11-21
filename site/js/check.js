@@ -176,7 +176,7 @@
     }).catch(function (err) {
       btn.disabled = false; btn.textContent = 'Pay ₹99 and open the kit';
       if (err.status === 409 || err.status === 503) {
-        payNote(esc(err.message) + ' <a href="' + wa('Hi HonestClaim, my case reference is ' + c.ref + '. I would like the ₹99 audit kit.') + '">Message us on WhatsApp</a>.');
+        payNote(esc(err.message) + ' <a href="' + wa('Hi HonestClaim, my case reference is ' + c.ref + '. I would like the ₹99 audit kit.') + '">Open WhatsApp</a>');
       } else payNote(esc(err.message));
     });
   }

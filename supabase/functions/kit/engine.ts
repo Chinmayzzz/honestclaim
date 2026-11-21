@@ -205,7 +205,7 @@ function shortPaid(i: Inputs) {
         const met = l.cond;
         const v: V = met === "yes" ? (it.kind === "cond_arg" ? "arguable" : "strong") : met === "no" ? "valid" : "arguable";
         rows.push({ label: name, amount: l.amount, verdict: v, recoverable: v === "valid" ? 0 : l.amount,
-          why: met === "yes" ? `Payable in your situation: ${it.when?.replace(/\?$/, "").toLowerCase()}.` : met === "no" ? "Not payable in your situation under the IRDAI list." : `Payable only if: ${it.when?.replace(/\?$/, "").toLowerCase()}. Check the discharge summary.`,
+          why: met === "yes" ? `Payable here: you answered yes to “${it.when}”` : met === "no" ? "Not payable in your situation under the IRDAI list." : `Payable only if the answer to “${it.when}” is yes. Check the discharge summary.`,
           rule: it.rule, letter: v === "valid" ? undefined : `${rupees(l.amount)} was deducted for “${name}”. ${it.rule.replace(/\(NonPay-2019\)/, "(IRDAI/HLT/REG/CIR/176/09/2019)")} The condition applies in my case.` });
       } else if (it.kind === "valid") rows.push({ label: name, amount: l.amount, verdict: "valid", recoverable: 0, why: "These are fairly excluded unless you have a consumables add-on.", rule: it.rule });
       else if (it.kind === "hospital") rows.push({ label: name, amount: l.amount, verdict: "valid", recoverable: 0, from_hospital: network ? l.amount : 0,
