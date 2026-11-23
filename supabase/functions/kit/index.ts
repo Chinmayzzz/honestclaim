@@ -2,6 +2,7 @@
 //
 //   POST {action: "load", t}              case basics, saved inputs and last result for this kit link
 //   POST {action: "generate", t, inputs}  save inputs, run the engine, save and return the report + letter
+//   POST {action: "preview", t, inputs}   run the engine without saving; live totals while the customer types
 //
 // t is the private kit token from the link /kit?t=...; only its SHA-256 is stored, it expires
 // after 30 days and works only for a paid case.
@@ -52,6 +53,17 @@ async function handle(body: Record<string, unknown>) {
       lists: {
         items: Object.entries(NP_ITEMS).map(([k, v]) => ({ key: k, label: v.label, when: v.when ?? null })),
         exclusions: Object.entries(EXCLUSIONS_NOT_ALLOWED).map(([k, v]) => ({ key: k, label: v })),
+      },
+    };
+  }
+  if (body.action === "preview") {
+    const raw = body.inputs;
+    if (!raw || typeof raw !== "object" || JSON.stringify(raw).length > MAX_INPUT) throw new Problem(400, "Please check the details and try again.");
+    const r = run(cleanInputs(raw as Record<string, any>, c.claim_type));
+    return {
+      preview: {
+        totals: r.totals, bill_total: r.bill_total, paid: r.paid, deducted: r.deducted, worth_challenging: r.worth_challenging,
+        rows: r.rows.map((x) => ({ label: x.label, amount: x.amount, verdict: x.verdict, recoverable: x.recoverable })),
       },
     };
   }

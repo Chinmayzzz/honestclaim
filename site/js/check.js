@@ -353,7 +353,7 @@
           '<div class="ov ov--mix"><small>What we found</small><ul class="mix">' + mix + '</ul></div>' +
           '<div class="ov ov--gauge">' + gauge(r.overall) + '<b>' + gaugeText + '</b><small>Overall, from your answers</small></div>' +
         '</div>' +
-        '<a class="btn m-only res__jump" href="#offer">' + (quiet ? 'See what the ₹99 kit includes' : 'Get my audit kit · ₹99') + ' ' + ARROW + '</a>' +
+        '<a class="btn m-only res__jump" href="#offer" id="jump">' + (quiet ? 'See what the ₹99 kit includes' : 'Get my audit kit · ₹99') + ' ' + ARROW + '</a>' +
         '<div class="res__sec"><h2>Each type of cut, explained</h2><span>Sorted by what’s worth your attention</span></div>' +
         '<div class="rvs">' + pts + '</div>' +
         '<h2 class="res__h">What happens next</h2>' +
@@ -382,8 +382,66 @@
     document.getElementById('qlayout').hidden = true; if (prog) prog.hidden = true; result.hidden = false;
     if (stepper) Array.prototype.forEach.call(stepper.children, function (li, i) { li.className = i === 0 ? 'is-done' : i === 1 ? 'is-on' : ''; if (i === 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
     result.focus(); window.scrollTo({ top: 0 });
-    document.getElementById('pay').addEventListener('click', function () { pay(c); });
+    document.getElementById('pay').addEventListener('click', function () { showCheckout(c); });
+    var jump = document.getElementById('jump'); if (jump && !quiet) jump.addEventListener('click', function (e) { e.preventDefault(); showCheckout(c); });
     document.getElementById('again').addEventListener('click', function () { try { localStorage.removeItem(STORE); } catch (e) {} });
+  }
+
+
+  // ---------- Checkout: what ₹99 buys, then Razorpay ----------
+  function setStep(n) {
+    if (!stepper) return;
+    Array.prototype.forEach.call(stepper.children, function (li, i) { li.className = i < n - 1 ? 'is-done' : i === n - 1 ? 'is-on' : ''; if (i === n - 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+  }
+  function showCheckout(c) {
+    var r = c.result, rej = (c.result.points || []).length && c.bill && !r.disputed;
+    var CH = { challengeable: ['amber', 'Challenge'], depends: ['lav', 'Depends'], valid: ['green', 'Valid'] };
+    var lines = r.points.slice(0, 3).map(function (p) { return '<span><em>' + esc(p.title) + '</em><i class="vchip vchip--' + CH[p.verdict][0] + '">' + CH[p.verdict][1] + '</i></span>'; }).join('');
+    var Y = '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>', N = '<span class="co__no">—</span>';
+    var rows = [['Which types of cut may be worth challenging', 1], ['Every bill line checked against your policy', 0], ['Exact amount that may be recoverable', 0], ['Grievance letter in your name', 0], ['Deadlines and escalation path', 0]];
+    result.innerHTML =
+      '<div class="co">' +
+      '<div class="co__main">' +
+        '<button type="button" class="qback" id="co-back"><span aria-hidden="true">‹</span> Back to your result</button>' +
+        '<h1 class="co__title">Your audit kit: everything you need to challenge the cut</h1>' +
+        '<p class="co__lead">For case <code class="done__ref">' + esc(c.ref) + '</code>. Type in the figures from your papers and the kit checks every line, works out what may be recoverable, and writes your letter.</p>' +
+        '<div class="deliv">' +
+          '<div class="card dl"><div class="dl__art" aria-hidden="true"><div class="mdoc"><p class="mdoc__top"><b>Claim audit report</b><span>Preview</span></p>' +
+            '<div class="mdoc__kpi"><span><small>Amount cut</small><b>' + (r.disputed ? rupees(r.disputed) : '—') + '</b></span><span class="is-hl"><small>May be recoverable</small><b class="blur">₹00,000</b></span></div>' + lines + '</div></div>' +
+            '<div class="dl__txt"><small>01</small><b>Line-by-line audit report</b><p>Every deduction checked against your policy and IRDAI rules, with the reason in plain words.</p></div></div>' +
+          '<div class="card dl"><div class="dl__art" aria-hidden="true"><div class="mdoc"><p class="mdoc__to">To: Grievance Officer</p><p class="mdoc__re"><b>Re: ' + (r.disputed ? 'Short settlement' : 'Rejection') + ' of claim</b></p><i class="ln"></i><i class="ln y"></i><i class="ln"></i><i class="ln s"></i><p class="mdoc__sig">' + esc(c.name || '') + '</p></div></div>' +
+            '<div class="dl__txt"><small>02</small><b>Grievance letter</b><p>In your name, citing the right rules. Ready to email or print.</p></div></div>' +
+          '<div class="card dl"><div class="dl__art" aria-hidden="true"><div class="mdoc mdoc--steps"><span class="on"><em>Send to insurer</em><small>Today</small></span><span><em>Reply due</em><small>14 days</small></span><span><em>Bima Bharosa</em><small>If needed</small></span><span><em>Ombudsman</em><small>Within 1 yr</small></span></div></div>' +
+            '<div class="dl__txt"><small>03</small><b>Next steps and dates</b><p>Exactly where to send it and what to do if there’s no reply.</p></div></div>' +
+        '</div>' +
+        '<div class="card cotable"><table><thead><tr><th>What you get</th><th>Free check</th><th>Audit kit · ₹99</th></tr></thead><tbody>' +
+          rows.map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + (x[1] ? Y : N) + '</td><td>' + Y + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '</div>' +
+      '<aside class="co__side">' +
+        '<div class="card order">' +
+          '<p class="order__top"><b>Order summary</b><code>' + esc(c.ref) + '</code></p>' +
+          '<p class="order__row"><span>Audit kit: report and grievance letter</span><b>₹99</b></p>' +
+          '<p class="order__row"><span>Share of what you recover</span><b class="ok">₹0, ever</b></p>' +
+          '<p class="order__total"><span>Total today</span><b>₹99</b></p>' +
+          '<fieldset class="methods"><legend class="sr">Payment method</legend>' +
+            '<label><input type="radio" name="method" value="upi" checked><span>UPI</span><small>Any UPI app</small></label>' +
+            '<label><input type="radio" name="method" value="card"><span>Debit or credit card</span><small>All major cards</small></label>' +
+            '<label><input type="radio" name="method" value="netbanking"><span>Net banking</span><small>All major banks</small></label>' +
+          '</fieldset>' +
+          '<button class="btn" type="button" id="pay">Pay ₹99 and open my kit ' + ARROW + '</button>' +
+          '<p class="offer__small" id="pay-note"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg>Processed securely by Razorpay</p>' +
+          '<ul class="order__promise">' +
+            '<li><b>Opens instantly</b> on this site after payment. 30 days access.</li>' +
+            '<li><b>Still no uploads.</b> You type only the figures needed.</li>' +
+            '<li><b>Honest output.</b> If nothing is worth challenging, the kit says so and won’t suggest a letter.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<p class="claim__small">Have your item-wise hospital bill and policy document ready. Most people finish in 15–20 minutes. <a href="/refunds">Refunds and delivery</a></p>' +
+      '</aside>' +
+      '</div>';
+    setStep(3); window.scrollTo({ top: 0 }); result.focus({ preventScroll: true });
+    document.getElementById('co-back').addEventListener('click', function () { showResult(c); });
+    document.getElementById('pay').addEventListener('click', function () { pay(c); });
   }
 
   // ---------- Payment ----------
@@ -406,7 +464,7 @@
       var rz = new window.Razorpay({
         key: o.key, order_id: o.order_id, amount: o.amount, currency: 'INR',
         name: 'HonestClaim', description: 'Audit kit · ' + o.ref,
-        prefill: { name: o.name, contact: o.contact }, notes: { ref: o.ref },
+        prefill: { name: o.name, contact: o.contact, method: (document.querySelector('input[name="method"]:checked') || {}).value || undefined }, notes: { ref: o.ref },
         theme: { color: '#5641E5' },
         handler: function (resp) {
           payNote('Payment received. Opening your kit…');
@@ -416,12 +474,12 @@
               payNote(esc(err.message) + ' <a href="' + wa('Hi HonestClaim, I paid for the kit for case ' + c.ref + ' (payment ' + resp.razorpay_payment_id + ') but could not open it.') + '">Message us on WhatsApp</a> and we will send your kit link.');
             });
         },
-        modal: { ondismiss: function () { btn.disabled = false; btn.innerHTML = 'Get my audit kit · ₹99 ' + ARROW; } }
+        modal: { ondismiss: function () { btn.disabled = false; btn.innerHTML = 'Pay ₹99 and open my kit ' + ARROW; } }
       });
       rz.on('payment.failed', function () { payNote('The payment did not go through. You have not been charged twice; try again, or message us on WhatsApp.'); });
       rz.open();
     }).catch(function (err) {
-      btn.disabled = false; btn.innerHTML = 'Get my audit kit · ₹99 ' + ARROW;
+      btn.disabled = false; btn.innerHTML = 'Pay ₹99 and open my kit ' + ARROW;
       if (err.status === 409 || err.status === 503) {
         payNote(esc(err.message) + ' <a href="' + wa('Hi HonestClaim, my case reference is ' + c.ref + '. I would like the ₹99 audit kit.') + '">Open WhatsApp</a>');
       } else payNote(esc(err.message));
