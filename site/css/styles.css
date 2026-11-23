@@ -786,7 +786,8 @@ svg { display: block; }
 /* ---------- Sticky "Free check" bar (phones only) ---------- */
 .dock { display: none; }
 @media (max-width: 43.99rem) {
-  .trust { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .75rem; margin-top: .6rem; }
+  .hero__note { display: none; }
+  .trust { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .75rem; margin-top: .25rem; }
   .trust li { font-size: .8125rem; line-height: 1.25; align-items: flex-start; }
   .trust svg { width: .9rem; height: .9rem; margin-top: .1rem; }
   .dock {
