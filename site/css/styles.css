@@ -250,7 +250,7 @@ svg { display: block; }
 /* Product preview: bill vs settlement, the amount cut, one verdict */
 .preview { position: relative; padding-bottom: 5.5rem; }
 @media (min-width: 60rem) { .preview { padding-bottom: 8.5rem; } .pverdict { right: -1.25rem; } }
-@media (min-width: 44rem) and (max-width: 75.99rem) { .pcut { left: 0; width: 41%; } .pverdict { width: 54%; right: 0; } .pcut .tri__key { font-size: .625rem; } }
+@media (min-width: 44rem) and (max-width: 75.99rem) { .pcut { left: 0; width: 41%; } .pverdict { width: 54%; right: 0; } .pcut .tri__key { display: none; } }
 .pbill { padding: 1.25rem 1.25rem .75rem; }
 .pbill__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding-bottom: .9rem; }
 .pbill__head b { display: block; font-size: .9375rem; }
