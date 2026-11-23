@@ -200,10 +200,19 @@
 
   // ---------- printed report (PDF): its own layout, shown only when printing ----------
   var PV = { strong: '✓ Strong', arguable: '~ Arguable', valid: 'Valid' };
+  // Letter for print: blanks to fill are highlighted, subject and numbered points in bold.
+  function fmtLetter(text) {
+    return esc(text).split('\n').map(function (l) {
+      l = l.replace(/\{[^}\n]*\}|\([^)\n]*\b(?:date|number)\b[^)\n]*\)/gi, function (m) { return '<mark>' + m + '</mark>'; });
+      if (/^Subject:/.test(l) || /^\d+\. .+: ₹[\d,]+\.?$/.test(l)) return '<b>' + l + '</b>';
+      return l;
+    }).join('\n');
+  }
   function printHTML(r) {
     var rows = r.rows || [], tot = r.totals, d = r.deadlines, rej = r.claim_type === 'rejected', D = (S && S.details) || {};
     var fact = function (k, v) { return v ? '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>' : ''; };
-    var stay = D.admit ? nice(D.admit) + (D.discharge ? ' to ' + nice(D.discharge) : '') : '';
+    var sd = function (iso, y) { return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', y ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }); };
+    var stay = D.admit ? (D.discharge ? sd(D.admit) + ' – ' + sd(D.discharge, 1) : sd(D.admit, 1)) : '';
     var sum = tot.strong + tot.arguable + tot.valid || 1;
     var bar = function (v, c) { return v > 0 ? '<i class="pr-bar__' + c + '" style="width:' + (v / sum * 100).toFixed(1) + '%"></i>' : ''; };
     var head = r.worth_challenging ? (rej ? 'Rejection can be challenged' : 'May be recoverable') : 'Our finding';
@@ -217,6 +226,7 @@
         '<td><span class="pr-tag pr-tag--' + x.verdict + '">' + PV[x.verdict] + '</span></td><td class="num">' + (x.verdict !== 'valid' && x.recoverable ? rupees(x.recoverable) : '–') + '</td></tr>';
     }).join('');
     var items = rows.map(function (x, i) {
+      if (x.verdict === 'valid') return '';
       var meta = '<div><dt>Rule</dt><dd>' + esc(x.rule) + '</dd></div>' +
         (x.evidence && x.verdict !== 'valid' ? '<div><dt>Attach</dt><dd>' + esc(x.evidence) + '</dd></div>' : '') +
         (x.from_hospital ? '<div><dt>Hospital</dt><dd>Ask the hospital to refund or waive ' + rupees(x.from_hospital) + '.</dd></div>' : '');
@@ -224,6 +234,10 @@
         '<span class="num">' + (x.amount ? rupees(x.amount) : '') + '</span><span class="pr-tag pr-tag--' + x.verdict + '">' + PV[x.verdict] + '</span></header>' +
         '<p>' + esc(x.why) + (x.verdict !== 'valid' && x.recoverable ? ' <b>May be recoverable: ' + rupees(x.recoverable) + '.</b>' : '') + '</p><dl>' + meta + '</dl></article>';
     }).join('');
+    var okRows = rows.map(function (x, i) {
+      return x.verdict === 'valid' ? '<tr><td class="pr-n">' + (i + 1) + '</td><td><b>' + esc(x.label) + '</b><span>' + esc(x.why) + (x.from_hospital ? ' Ask the hospital to refund or waive ' + rupees(x.from_hospital) + '.' : '') + '</span></td><td class="num">' + (x.amount ? rupees(x.amount) : '') + '</td></tr>' : '';
+    }).join('');
+    var legend = '<p class="pr-legend"><b>✓ Strong:</b> a rule or your policy clearly supports you. <b>~ Arguable:</b> depends on evidence or how a clause is read. <b>Valid:</b> the deduction follows your policy; we don’t suggest arguing it.</p>';
     var steps = r.worth_challenging ? [
       [nice(d.letter_date), 'Send the grievance letter', 'Fill anything in {brackets}, sign it and send it to ' + esc(K.insurer) + '’s grievance officer by email or their website' + (D.gro ? ' (' + esc(D.gro) + ')' : '') + '. Keep the complaint number.'],
       [nice(d.gro_reply_by), 'Insurer’s reply due', 'The insurer should reply within 14 days.'],
@@ -242,16 +256,20 @@
         (!rej ? '<dl class="pr-sum__fig"><div><dt>Hospital bill</dt><dd>' + rupees(r.bill_total) + '</dd></div><div><dt>Paid by insurer</dt><dd>' + rupees(r.paid) + '</dd></div><div><dt>Deducted</dt><dd>' + rupees(r.deducted) + '</dd></div></dl>' +
           '<div class="pr-bar">' + bar(tot.strong, 's') + bar(tot.arguable, 'a') + bar(tot.valid, 'v') + '</div>' +
           '<ul class="pr-key"><li><i class="pr-bar__s"></i>Strong ' + rupees(tot.strong) + '</li><li><i class="pr-bar__a"></i>Arguable ' + rupees(tot.arguable) + '</li><li><i class="pr-bar__v"></i>Valid ' + rupees(tot.valid) + '</li></ul>'
-        : '<dl class="pr-sum__fig"><div><dt>Amount claimed</dt><dd>' + rupees(r.deducted) + '</dd></div></dl>') + '</section>' +
+        : '<dl class="pr-sum__fig"><div><dt>Amount claimed</dt><dd>' + rupees(r.deducted) + '</dd></div></dl>') +
+        (tot.from_hospital ? '<p class="pr-sum__extra">Also ask the hospital to refund or waive <b>' + rupees(tot.from_hospital) + '</b> it should not have billed separately.</p>' : '') +
+        (r.worth_challenging ? '<p class="pr-next"><b>Your next move</b>Send the grievance letter on the last page to ' + esc(K.insurer) + ' today (' + nice(d.letter_date) + '). Their reply is due by ' + nice(d.gro_reply_by) + '.</p>' : '') +
+      '</section>' +
       (r.notes || []).map(function (n) { return '<p class="pr-note">' + esc(n) + '</p>'; }).join('') +
       '<h2>' + (rej ? 'Grounds at a glance' : 'Deductions at a glance') + '</h2>' +
       '<table class="pr-table"><thead><tr><th>#</th><th>' + (rej ? 'Ground' : 'Deduction') + '</th><th class="num">Amount</th><th>Verdict</th><th class="num">May recover</th></tr></thead><tbody>' + table +
         (r.worth_challenging ? '<tr class="pr-total"><td></td><td>Total that may be recoverable</td><td></td><td></td><td class="num">' + range(tot.low, tot.high) + '</td></tr>' : '') + '</tbody></table>' +
-      '<p class="pr-legend"><b>✓ Strong:</b> a rule or your policy clearly supports you. <b>~ Arguable:</b> depends on evidence or how a clause is read. <b>Valid:</b> the deduction follows your policy; we don’t suggest arguing it.</p>' +
-      '<h2 class="pr-break">Findings, line by line</h2><div class="pr-items">' + items + '</div>' +
+      (items ? '<h2 class="pr-break">' + (rej ? 'Grounds to challenge' : 'Deductions to challenge') + '</h2>' + legend + '<div class="pr-items">' + items + '</div>' : '') +
+      (okRows ? '<h2' + (items ? '' : ' class="pr-break"') + '>Checked and found correct</h2><table class="pr-table pr-ok"><tbody>' + okRows + '</tbody></table>' : '') +
       (r.worth_challenging ? '<section class="pr-keep"><h2>Your next steps</h2><ol class="pr-steps">' + steps + '</ol></section>' +
         '<section class="pr-keep"><h2>Documents to attach</h2><ul class="pr-docs">' + docs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' +
-        '<section class="pr-keep pr-esc"><h2>If you need to escalate</h2><p class="pr-sub">Adapt this for Bima Bharosa or the Insurance Ombudsman.</p><div class="pr-letter__body">' + esc(r.escalation) + '</div></section>' : '') +
+        '<section class="pr-keep pr-esc"><h2>If you need to escalate</h2><p class="pr-sub">Adapt this for Bima Bharosa or the Insurance Ombudsman.</p><div class="pr-letter__body">' + fmtLetter(r.escalation) + '</div></section>' : '') +
+      '<p class="pr-help">Questions about this report? WhatsApp HonestClaim on +91 ' + WA.slice(2, 7) + ' ' + WA.slice(7) + ' and quote ' + esc(K.ref) + '.</p>' +
       '<p class="pr-fine"><b>Important.</b> This report is based on the details you entered, your policy wording and IRDAI rules as of ' + nice(d.letter_date) + '. It is information to help you file your own complaint, not legal advice. Your insurer, or the Ombudsman if you escalate, decides the outcome. HonestClaim does not represent you or contact your insurer.</p>' +
       (r.worth_challenging ?
         '<section class="pr-letter"><p class="pr-label">Your grievance letter · send it in your own name, by email or signed on paper</p>' +
@@ -310,7 +328,7 @@
     window.scrollTo({ top: 0 }); report.focus();
     var lt = document.getElementById('letter'), lp = document.getElementById('letter-print');
     var pl = document.getElementById('pr-letter');
-    function sync() { if (lp && lt) lp.textContent = lt.value; if (pl) pl.textContent = lt ? lt.value : ''; }
+    function sync() { if (lp && lt) lp.textContent = lt.value; if (pl) pl.innerHTML = fmtLetter(lt ? lt.value : ''); }
     sync(); if (lt) lt.addEventListener('input', sync);
     document.getElementById('print').onclick = function () { sync(); window.print(); };
     var pageCss = document.getElementById('pr-page') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'pr-page' }));
