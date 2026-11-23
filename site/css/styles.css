@@ -196,8 +196,7 @@ svg { display: block; }
 }
 /* Phones and tablets: a gentler tilt, so the bill stays readable. */
 @media (max-width: 59.99rem) { .bill-scene { --bx: 26deg; --bz: -5deg; } }
-/* Tapped (any screen), or hovered on a laptop: the bill turns nearly flat. */
-.hero__stage.is-flat .bill-scene { --bx: 12deg; --bz: -2deg; }
+/* Hovered on a laptop: the bill turns nearly flat. Tapped (any screen): fully straight, see below. */
 .bill-shadow { left: 50px; top: 40px; height: 720px; background: rgba(14, 27, 61, .25); filter: blur(40px); }
 .bill {
   padding: 52px 52px 96px 76px;
@@ -655,6 +654,8 @@ svg { display: block; }
   @media (hover: hover) {
     .hero__stage:hover .bill-scene { --bx: 12deg; --bz: -2deg; }
   }
+  /* The bill eases back to rest when floating stops (set by js/main.js). */
+  .bill-scene.is-settling { transition: translate .6s cubic-bezier(.2, .8, .3, 1); }
 
   .theme__body, .theme__rays, .theme__shadow, .theme__stars {
     transition: transform .5s cubic-bezier(.5, 0, .2, 1), opacity .35s ease, fill .35s ease, stroke-width .35s ease;
@@ -823,3 +824,7 @@ svg { display: block; }
   .faq--foot summary::after { width: .7rem; height: .7rem; background-size: 100% 2px, 2px 100%; }
   .faq--foot details p { font-size: .8125rem; line-height: 1.45; padding: 0 1.75rem .6rem 0; }
 }
+
+/* Tapped: the bill lies completely straight and stops floating. Tap again to tilt it back. */
+.hero__stage.is-flat .bill-scene,
+.hero__stage.is-flat:hover .bill-scene { --bx: 0deg; --bz: 0deg; animation: none; }

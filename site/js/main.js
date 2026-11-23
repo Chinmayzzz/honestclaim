@@ -117,7 +117,21 @@
   }
 
   stage.addEventListener('click', function () {
-    stage.classList.toggle('is-flat');
+    var flat = !stage.classList.contains('is-flat');
+    if (flat) {
+      // Stop floating from where the bill is now, then ease it back to rest.
+      var now = getComputedStyle(scene).translate;
+      stage.classList.add('is-flat');
+      scene.style.translate = now === 'none' ? '' : now;
+      void scene.offsetWidth;
+      scene.classList.add('is-settling');
+      scene.style.translate = '0px 0px';
+    } else {
+      scene.classList.remove('is-settling');
+      scene.style.removeProperty('translate');
+      stage.classList.remove('is-flat');
+    }
+    stage.title = flat ? 'Tap to tilt the bill' : 'Tap to straighten the bill';
     setTimeout(fit, 650);
   });
   window.addEventListener('resize', fit);
