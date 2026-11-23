@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=12">
+  <link rel="stylesheet" href="css/styles.css?v=13">
 </head>
 <body>
 
@@ -124,25 +124,29 @@
           <li class="step">
             <span class="step__n" aria-hidden="true">1</span>
             <h3>Take the free check</h3>
-            <p class="m-hide">Tap through a few questions about what your settlement or rejection letter says. No documents to upload.</p>
+            <p>Tap through a few questions about what your settlement or rejection letter says. No documents to upload.</p>
           </li>
           <li class="step">
             <span class="step__n" aria-hidden="true">2</span>
             <h3>See your result instantly</h3>
-            <p class="m-hide">Each type of cut is marked often challengeable, depends on your documents, or usually valid, with the rule in one line.</p>
+            <p>Each type of cut is marked often challengeable, depends on your documents, or usually valid, with the rule in one line.</p>
           </li>
           <li class="step">
             <span class="step__n" aria-hidden="true">3</span>
             <h3>Use the ₹99 audit kit</h3>
-            <p class="m-hide">Enter the figures from your letter, bill and policy. The kit checks every line against your policy and IRDAI’s rules and works out what may be recoverable.</p>
+            <p>Enter the figures from your letter, bill and policy. The kit checks every line against your policy and IRDAI’s rules and works out what may be recoverable.</p>
           </li>
           <li class="step">
             <span class="step__n" aria-hidden="true">4</span>
             <h3>Send your grievance letter</h3>
-            <p class="m-hide">You get a line-by-line report and a letter in your name, ready to send, with the next steps and dates. You file it yourself. Stuck? Ask us on WhatsApp.</p>
+            <p>You get a line-by-line report and a letter in your name, ready to send, with the next steps and dates. You file it yourself. Stuck? Ask us on WhatsApp.</p>
           </li>
         </ol>
-        <div class="steps__hint" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="steps__nav">
+          <button class="steps__arrow" type="button" data-dir="-1" aria-label="Previous step"><span aria-hidden="true">‹</span></button>
+          <div class="steps__hint"><button type="button" class="on" aria-label="Step 1"></button><button type="button" aria-label="Step 2"></button><button type="button" aria-label="Step 3"></button><button type="button" aria-label="Step 4"></button></div>
+          <button class="steps__arrow" type="button" data-dir="1" aria-label="Next step"><span aria-hidden="true">›</span></button>
+        </div>
       </div>
     </section>
 
@@ -153,7 +157,8 @@
       <div class="wrap">
         <div class="head">
           <h2>Every line the insurer cut</h2>
-          <p><span class="m-hide">Settlement letters use terms most people never see until a claim. </span>Turn a card over to see what we check.</p>
+          <p class="m-hide">Settlement letters use terms most people never see until a claim. Turn a card over to see what we check.</p>
+          <p class="m-only">Tap a line to see what we check.</p>
         </div>
         <div class="flips">
           <button class="flip" type="button" aria-pressed="false">
@@ -193,12 +198,20 @@
             </span>
           </button>
         </div>
+        <div class="cuts m-only">
+          <details class="cut"><summary>Non-payable items</summary><p>Gloves, masks, admission kits and similar items. Many are fairly excluded. Some get added to this list when they should have been paid.</p></details>
+          <details class="cut"><summary>Room rent proportionate deduction</summary><p>If your room cost more than your policy limit, other charges are cut in proportion. That cut generally should not touch medicines, implants or diagnostic tests.</p></details>
+          <details class="cut"><summary>Co-pay and deductible</summary><p>The percentage and the amount against your policy schedule, and whether it was applied at the right stage of the calculation.</p></details>
+          <details class="cut"><summary>Sub-limits</summary><p>Caps on specific treatments or charges. We confirm the cap exists in your policy and applies to your treatment.</p></details>
+          <details class="cut"><summary>“Reasonable and customary” cut</summary><p>The insurer says the hospital charged too much. We look at whether they explained what the figure is based on.</p></details>
+          <details class="cut"><summary>Claim rejected</summary><p>Pre-existing disease, waiting period, non-disclosure, or “hospitalisation not required”. We read the reason against your policy wording and your medical papers.</p></details>
+        </div>
         <div class="flips__hint" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
     </section>
 
     <!-- Honest by design -->
-    <section class="band band--deep" id="honest">
+    <section class="band band--deep m-hide" id="honest">
       <div class="props" aria-hidden="true"><svg class="prop prop--r" style="--top: 22%; --r: 8deg; --d: 7s; --k: 50"><use href="#h-heart"/></svg><svg class="prop prop--l" style="--top: 66%; --r: -12deg; --d: 9s; --k: -60"><use href="#h-steth"/></svg></div>
       <div class="wrap">
         <h2>Honest, including when the insurer is right</h2>
@@ -278,26 +291,6 @@
       </div>
     </section>
 
-    <!-- FAQ -->
-    <div class="pulse" aria-hidden="true"><svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path class="pulse__base" d="M0 30H470l14-18 18 40 16-34 12 12H1200"/><path class="pulse__blip" d="M0 30H470l14-18 18 40 16-34 12 12H1200"/></svg></div>
-    <section class="band" id="questions">
-      <div class="props" aria-hidden="true"><svg class="prop prop--r" style="--top: 10%; --r: 10deg; --d: 10s; --k: 50"><use href="#h-steth"/></svg><svg class="prop prop--l" style="--top: 62%; --r: -14deg; --d: 8s; --k: -50"><use href="#h-blister"/></svg></div>
-      <div class="wrap split">
-        <div class="head head--side">
-          <h2>Questions people ask</h2>
-        </div>
-        <div class="faq">
-          <details><summary>Is the check really free?</summary><p>Yes. You pay ₹99 only if you want the audit kit: the line-by-line report and the grievance letter.</p></details>
-          <details><summary>How long does it take?</summary><p>The free check takes about two minutes. The kit opens as soon as you pay; with your letter, bill and policy in front of you, most people finish it in 15 to 20 minutes.</p></details>
-          <details><summary>What if all my deductions turn out to be valid?</summary><p>The free check tells you when cuts usually follow the rules, before you pay. The kit also says plainly which deductions are valid, and it won’t suggest a letter when nothing looks worth challenging.</p></details>
-          <details><summary>Will you file the complaint for me?</summary><p>No. The kit prepares the letter in your name and explains where to send it. You file it yourself, first with the insurer’s grievance officer and then, if needed, through IRDAI’s Bima Bharosa portal or the Insurance Ombudsman.</p></details>
-          <details><summary>Can you guarantee I will get the money back?</summary><p>No one can. The decision rests with the insurer or the Ombudsman. We make sure your case is accurate, complete and clearly argued.</p></details>
-          <details><summary>Which claims can you look at?</summary><p>Health insurance claims on policies issued in India, cashless or reimbursement, where the insurer paid less than the bill or rejected the claim.</p></details>
-          <details><summary>My claim was settled months ago. Is it too late?</summary><p>There are time limits for complaints, so sooner is better. The kit shows the dates that apply to you.</p></details>
-          <details><summary>Can I talk to a person?</summary><p>Yes. Message us on WhatsApp with your case reference and we’ll help, whether you’ve bought the kit or not. You can send photos of your documents there if it helps.</p></details>
-        </div>
-      </div>
-    </section>
 
     <!-- Start: the three documents -->
     <div class="pulse" aria-hidden="true"><svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path class="pulse__base" d="M0 30H470l14-18 18 40 16-34 12 12H1200"/><path class="pulse__blip" d="M0 30H470l14-18 18 40 16-34 12 12H1200"/></svg></div>
@@ -333,12 +326,26 @@
         <svg class="brand__mark" aria-hidden="true" viewBox="0 0 48 48"><use href="#i-logo"/></svg>
         <span class="brand__name">HonestClaim</span>
       </a>
+      <div class="foot__faq" id="faq">
+        <h2>Questions people ask</h2>
+        <div class="faq faq--foot">
+          <details><summary>Is the check really free?</summary><p>Yes. You pay ₹99 only if you want the audit kit: the line-by-line report and the grievance letter.</p></details>
+          <details><summary>How long does it take?</summary><p>The free check takes about two minutes. The kit opens as soon as you pay; with your letter, bill and policy in front of you, most people finish it in 15 to 20 minutes.</p></details>
+          <details><summary>What if all my deductions turn out to be valid?</summary><p>The free check tells you when cuts usually follow the rules, before you pay. The kit also says plainly which deductions are valid, and it won’t suggest a letter when nothing looks worth challenging.</p></details>
+          <details><summary>Will you file the complaint for me?</summary><p>No. The kit prepares the letter in your name and explains where to send it. You file it yourself, first with the insurer’s grievance officer and then, if needed, through IRDAI’s Bima Bharosa portal or the Insurance Ombudsman.</p></details>
+          <details><summary>Can you guarantee I will get the money back?</summary><p>No one can. The decision rests with the insurer or the Ombudsman. We make sure your case is accurate, complete and clearly argued.</p></details>
+          <details><summary>Which claims can you look at?</summary><p>Health insurance claims on policies issued in India, cashless or reimbursement, where the insurer paid less than the bill or rejected the claim.</p></details>
+          <details><summary>My claim was settled months ago. Is it too late?</summary><p>There are time limits for complaints, so sooner is better. The kit shows the dates that apply to you.</p></details>
+          <details><summary>Can I talk to a person?</summary><p>Yes. Message us on WhatsApp with your case reference and we’ll help, whether you’ve bought the kit or not. You can send photos of your documents there if it helps.</p></details>
+        </div>
+      </div>
       <nav class="foot__links" aria-label="Policies and contact">
         <a href="/about">About</a>
         <a href="/privacy">Privacy policy</a>
         <a href="/terms">Terms of service</a>
         <a href="/refunds">Refunds and delivery</a>
         <a href="/contact">Contact</a>
+        <a href="#faq">FAQ</a>
       </nav>
       <p class="foot__contact">
         <span>WhatsApp <a href="https://wa.me/917428078267?text=Hi%20HonestClaim%2C%20I%20have%20a%20question%20about%20my%20health%20insurance%20claim.">+91 74280 78267</a></span>
@@ -349,6 +356,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=14" defer></script>
+  <script src="js/main.js?v=15" defer></script>
 </body>
 </html>

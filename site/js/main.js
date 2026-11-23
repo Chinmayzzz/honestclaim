@@ -179,30 +179,38 @@
   var steps = document.querySelector('.steps');
   if (!steps) return;
   var cards = Array.prototype.slice.call(steps.querySelectorAll('.step'));
-  var dots = document.querySelectorAll('.steps__hint i');
+  var dots = document.querySelectorAll('.steps__hint button');
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var phone = window.matchMedia('(max-width: 43.99rem)');
 
   // Phones: as the row is swiped, the side cards turn away and the middle one
   // faces you. The dots under the row show which step is in view.
   function turnCards() {
-    if (!phone.matches) {
-      cards.forEach(function (c) { c.style.removeProperty('--ry'); c.style.removeProperty('--sc'); });
-      return;
-    }
+    // Phones now show one flat card at a time; only the dots and arrows follow the swipe.
+    cards.forEach(function (c) { c.style.removeProperty('--ry'); c.style.removeProperty('--sc'); });
+    if (!phone.matches) return;
     var box = steps.getBoundingClientRect();
     var mid = box.left + box.width / 2, best = 0, bestD = Infinity;
     cards.forEach(function (c, i) {
       var r = c.getBoundingClientRect();
       var d = (r.left + r.width / 2 - mid) / box.width;
       if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
-      {
-        c.style.setProperty('--ry', (Math.max(-1, Math.min(1, d)) * -38).toFixed(1) + 'deg');
-        c.style.setProperty('--sc', (1 - Math.min(1, Math.abs(d)) * 0.12).toFixed(3));
-      }
     });
-    Array.prototype.forEach.call(dots, function (dot, i) { dot.classList.toggle('on', i === best); });
+    current = best;
+    Array.prototype.forEach.call(dots, function (dot, i) { dot.classList.toggle('on', i === best); dot.setAttribute('aria-current', i === best ? 'step' : 'false'); });
+    if (prev) prev.disabled = best === 0;
+    if (next) next.disabled = best === cards.length - 1;
   }
+  var current = 0;
+  var prev = document.querySelector('.steps__arrow[data-dir="-1"]');
+  var next = document.querySelector('.steps__arrow[data-dir="1"]');
+  function go(i) {
+    i = Math.max(0, Math.min(cards.length - 1, i));
+    steps.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: calm ? 'auto' : 'smooth' });
+  }
+  if (prev) prev.addEventListener('click', function () { go(current - 1); });
+  if (next) next.addEventListener('click', function () { go(current + 1); });
+  Array.prototype.forEach.call(dots, function (dot, i) { dot.addEventListener('click', function () { go(i); }); });
   var queued = false;
   steps.addEventListener('scroll', function () {
     if (!queued) { queued = true; window.requestAnimationFrame(function () { queued = false; turnCards(); }); }
