@@ -79,6 +79,19 @@
     return ['type', 'insurer', 'cashless', 'amounts', val('claim_type') === 'rejected' ? 'reason' : 'items', 'clause', 'cover', 'contact'];
   }
   var at = 0, started = false;
+  // Tap screens move on by themselves. When someone comes back to one they already
+  // answered, tapping the same answer changes nothing, so give those screens a Next button.
+  Object.keys(screens).forEach(function (k) {
+    var q = screens[k];
+    if (!q.hasAttribute('data-auto')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn q__next q__again'; b.textContent = 'Next'; b.hidden = true;
+    q.appendChild(b);
+  });
+  function answered(k) {
+    var name = { type: 'claim_type', cashless: 'cashless', reason: 'reason', clause: 'clause_named', cover: 'cover' }[k];
+    return !!(name && val(name));
+  }
 
   function show(i, focus) {
     var list = order();
@@ -90,6 +103,9 @@
     back.hidden = at === 0;
     errorBox.hidden = true;
     refresh();
+    var again = screens[list[at]].querySelector('.q__again');
+    var rNext = screens.reason.querySelector('.q__next:not(.q__again)');
+    if (again) again.hidden = !answered(list[at]) || (list[at] === 'reason' && rNext && !rNext.hidden);
     if (focus !== false) {
       window.scrollTo({ top: 0 });
       var t = screens[list[at]].querySelector('.q__title');
@@ -110,8 +126,10 @@
     };
     Object.keys(showQ).forEach(function (k) { var el = form.querySelector('[data-show="' + k + '"]'); if (el) el.hidden = !showQ[k]; });
     // "Why rejected" moves on by itself unless the accident question needs an answer.
-    var rNext = screens.reason.querySelector('.q__next');
+    var rNext = screens.reason.querySelector('.q__next:not(.q__again)');
     if (rNext) rNext.hidden = !showQ.accident;
+    var rAgain = screens.reason.querySelector('.q__again');
+    if (rAgain && showQ.accident) rAgain.hidden = true;
     showCut();
   }
 
@@ -158,7 +176,7 @@
     var q = e.target.closest('.q');
     if (!q || !q.hasAttribute('data-auto') || e.target.type !== 'radio') return;
     if (e.target.closest('.q__more')) return;           // a follow-up answer: wait for Next
-    if (q.getAttribute('data-q') === 'reason' && !screens.reason.querySelector('.q__next').hidden) return;
+    if (q.getAttribute('data-q') === 'reason' && !screens.reason.querySelector('.q__next:not(.q__again)').hidden) return;
     // Let the choice show as selected for a moment, then move on.
     setTimeout(function () { if (order()[at] === q.getAttribute('data-q')) next(); }, 220);
   });
