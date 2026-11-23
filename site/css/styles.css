@@ -808,8 +808,8 @@ svg { display: block; }
 
 /* ---------- Compact footer on phones (at most a third of the screen) ---------- */
 @media (max-width: 43.99rem) {
-  .foot { padding-block: 1.25rem 1.5rem; font-size: .8125rem; line-height: 1.45; }
-  .foot__in { gap: .6rem; }
+  .foot { padding-block: 1rem 1.25rem; font-size: .8125rem; line-height: 1.4; }
+  .foot__in { gap: .45rem; }
   .foot__in > .brand { display: none; }
   .foot__links { gap: 0 1rem; }
   .foot__links a, .foot__contact a { padding-block: .3rem; }
