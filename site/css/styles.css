@@ -816,8 +816,10 @@ svg { display: block; }
   .foot__contact { gap: 0 1rem; }
   .foot__note { font-size: .75rem; line-height: 1.4; }
   .foot__copy { font-size: .75rem; }
-  .foot__faq { gap: .5rem; padding-bottom: .75rem; }
-  .foot__faq h2 { font-size: 1.125rem; }
-  .faq--foot summary { font-size: .9375rem; padding-block: .6rem; }
-  .faq--foot details p { font-size: .875rem; }
+  /* FAQ: same text size as the rest of the footer. */
+  .foot__faq { gap: .35rem; padding-bottom: .6rem; }
+  .foot__faq h2 { font-size: .8125rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: var(--deep-soft); }
+  .faq--foot summary { min-height: 2.75rem; font-size: .8125rem; font-weight: 600; letter-spacing: 0; padding-block: .5rem; gap: .75rem; }
+  .faq--foot summary::after { width: .7rem; height: .7rem; background-size: 100% 2px, 2px 100%; }
+  .faq--foot details p { font-size: .8125rem; line-height: 1.45; padding: 0 1.75rem .6rem 0; }
 }
