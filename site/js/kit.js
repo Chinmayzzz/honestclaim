@@ -198,6 +198,68 @@
       .catch(function (err) { fail(err.message); }).then(function () { btn.disabled = false; btn.textContent = 'Check my claim and write the letter'; });
   });
 
+  // ---------- printed report (PDF): its own layout, shown only when printing ----------
+  var PV = { strong: '✓ Strong', arguable: '~ Arguable', valid: 'Valid' };
+  function printHTML(r) {
+    var rows = r.rows || [], tot = r.totals, d = r.deadlines, rej = r.claim_type === 'rejected', D = (S && S.details) || {};
+    var fact = function (k, v) { return v ? '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>' : ''; };
+    var stay = D.admit ? nice(D.admit) + (D.discharge ? ' to ' + nice(D.discharge) : '') : '';
+    var sum = tot.strong + tot.arguable + tot.valid || 1;
+    var bar = function (v, c) { return v > 0 ? '<i class="pr-bar__' + c + '" style="width:' + (v / sum * 100).toFixed(1) + '%"></i>' : ''; };
+    var head = r.worth_challenging ? (rej ? 'Rejection can be challenged' : 'May be recoverable') : 'Our finding';
+    var big = r.worth_challenging ? range(tot.low, tot.high) : 'Deductions look valid';
+    var lead = r.worth_challenging
+      ? (rej ? 'From what you entered, the rejection of ' + rupees(r.deducted) + ' can be challenged on the grounds in this report.'
+             : 'Of the ' + rupees(r.deducted) + ' deducted, ' + (tot.low > 0 ? 'about ' + rupees(tot.low) + (tot.high > tot.low ? ' to ' + rupees(tot.high) : '') : 'up to ' + rupees(tot.high)) + ' may be recoverable, depending on your documents. The rest follows your policy.')
+      : 'From what you entered, the deductions follow your policy and the IRDAI rules. We don’t think a grievance would succeed, so we don’t recommend sending one.';
+    var table = rows.map(function (x, i) {
+      return '<tr><td class="pr-n">' + (i + 1) + '</td><td>' + esc(x.label) + '</td><td class="num">' + (x.amount ? rupees(x.amount) : '–') + '</td>' +
+        '<td><span class="pr-tag pr-tag--' + x.verdict + '">' + PV[x.verdict] + '</span></td><td class="num">' + (x.verdict !== 'valid' && x.recoverable ? rupees(x.recoverable) : '–') + '</td></tr>';
+    }).join('');
+    var items = rows.map(function (x, i) {
+      var meta = '<div><dt>Rule</dt><dd>' + esc(x.rule) + '</dd></div>' +
+        (x.evidence && x.verdict !== 'valid' ? '<div><dt>Attach</dt><dd>' + esc(x.evidence) + '</dd></div>' : '') +
+        (x.from_hospital ? '<div><dt>Hospital</dt><dd>Ask the hospital to refund or waive ' + rupees(x.from_hospital) + '.</dd></div>' : '');
+      return '<article class="pr-item pr-item--' + x.verdict + '"><header><span class="pr-n">' + (i + 1) + '</span><b>' + esc(x.label) + '</b>' +
+        '<span class="num">' + (x.amount ? rupees(x.amount) : '') + '</span><span class="pr-tag pr-tag--' + x.verdict + '">' + PV[x.verdict] + '</span></header>' +
+        '<p>' + esc(x.why) + (x.verdict !== 'valid' && x.recoverable ? ' <b>May be recoverable: ' + rupees(x.recoverable) + '.</b>' : '') + '</p><dl>' + meta + '</dl></article>';
+    }).join('');
+    var steps = r.worth_challenging ? [
+      [nice(d.letter_date), 'Send the grievance letter', 'Fill anything in {brackets}, sign it and send it to ' + esc(K.insurer) + '’s grievance officer by email or their website' + (D.gro ? ' (' + esc(D.gro) + ')' : '') + '. Keep the complaint number.'],
+      [nice(d.gro_reply_by), 'Insurer’s reply due', 'The insurer should reply within 14 days.'],
+      ['If no reply', 'Bima Bharosa (IRDAI)', 'Register the complaint at bimabharosa.irdai.gov.in or call 155255.'],
+      [nice(d.ombudsman_from), 'Insurance Ombudsman', 'Still unresolved a month after your letter? File free at cioins.co.in, within one year of the insurer’s reply. Attach this report, your letter and their reply.']
+    ].map(function (s) { return '<li><span class="pr-when">' + s[0] + '</span><div><b>' + s[1] + '</b><p>' + s[2] + '</p></div></li>'; }).join('') : '';
+    var docs = ['Settlement or rejection letter', 'Final hospital bill'].concat(r.evidence || []);
+    return '<div class="pr" aria-hidden="true">' +
+      '<header class="pr-head"><div class="pr-brand"><svg viewBox="0 0 48 48"><use href="#i-logo"/></svg><span>HonestClaim</span></div>' +
+        '<div class="pr-meta"><b>Claim review report</b><span>' + esc(K.ref) + ' · ' + nice(d.letter_date) + '</span></div></header>' +
+      '<h1 class="pr-title">' + (rej ? 'Rejected claim review' : 'Short-settlement review') + '</h1>' +
+      '<p class="pr-sub">' + esc(K.insurer) + (D.claim_no ? ' · Claim ' + esc(D.claim_no) : '') + '</p>' +
+      '<dl class="pr-facts">' + fact('Patient', D.patient) + fact('Policyholder', D.holder) + fact('Insurer', K.insurer) + fact('Policy no.', D.policy_no) +
+        fact('Hospital', [D.hospital, D.city].filter(Boolean).join(', ')) + fact('Stay', stay) + fact('Letter dated', D.letter_date ? nice(D.letter_date) : '') + fact('Case', K.ref) + '</dl>' +
+      '<section class="pr-sum"><div class="pr-sum__main"><span>' + head + '</span><b>' + big + '</b><p>' + esc(lead) + '</p></div>' +
+        (!rej ? '<dl class="pr-sum__fig"><div><dt>Hospital bill</dt><dd>' + rupees(r.bill_total) + '</dd></div><div><dt>Paid by insurer</dt><dd>' + rupees(r.paid) + '</dd></div><div><dt>Deducted</dt><dd>' + rupees(r.deducted) + '</dd></div></dl>' +
+          '<div class="pr-bar">' + bar(tot.strong, 's') + bar(tot.arguable, 'a') + bar(tot.valid, 'v') + '</div>' +
+          '<ul class="pr-key"><li><i class="pr-bar__s"></i>Strong ' + rupees(tot.strong) + '</li><li><i class="pr-bar__a"></i>Arguable ' + rupees(tot.arguable) + '</li><li><i class="pr-bar__v"></i>Valid ' + rupees(tot.valid) + '</li></ul>'
+        : '<dl class="pr-sum__fig"><div><dt>Amount claimed</dt><dd>' + rupees(r.deducted) + '</dd></div></dl>') + '</section>' +
+      (r.notes || []).map(function (n) { return '<p class="pr-note">' + esc(n) + '</p>'; }).join('') +
+      '<h2>' + (rej ? 'Grounds at a glance' : 'Deductions at a glance') + '</h2>' +
+      '<table class="pr-table"><thead><tr><th>#</th><th>' + (rej ? 'Ground' : 'Deduction') + '</th><th class="num">Amount</th><th>Verdict</th><th class="num">May recover</th></tr></thead><tbody>' + table +
+        (r.worth_challenging ? '<tr class="pr-total"><td></td><td>Total that may be recoverable</td><td></td><td></td><td class="num">' + range(tot.low, tot.high) + '</td></tr>' : '') + '</tbody></table>' +
+      '<p class="pr-legend"><b>✓ Strong:</b> a rule or your policy clearly supports you. <b>~ Arguable:</b> depends on evidence or how a clause is read. <b>Valid:</b> the deduction follows your policy; we don’t suggest arguing it.</p>' +
+      '<h2 class="pr-break">Findings, line by line</h2><div class="pr-items">' + items + '</div>' +
+      (r.worth_challenging ? '<section class="pr-keep"><h2>Your next steps</h2><ol class="pr-steps">' + steps + '</ol></section>' +
+        '<section class="pr-keep"><h2>Documents to attach</h2><ul class="pr-docs">' + docs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' +
+        '<section class="pr-keep pr-esc"><h2>If you need to escalate</h2><p class="pr-sub">Adapt this for Bima Bharosa or the Insurance Ombudsman.</p><div class="pr-letter__body">' + esc(r.escalation) + '</div></section>' : '') +
+      '<p class="pr-fine"><b>Important.</b> This report is based on the details you entered, your policy wording and IRDAI rules as of ' + nice(d.letter_date) + '. It is information to help you file your own complaint, not legal advice. Your insurer, or the Ombudsman if you escalate, decides the outcome. HonestClaim does not represent you or contact your insurer.</p>' +
+      (r.worth_challenging ?
+        '<section class="pr-letter"><p class="pr-label">Your grievance letter · send it in your own name, by email or signed on paper</p>' +
+          '<div class="pr-letter__body" id="pr-letter"></div></section>'
+      : '') +
+    '</div>';
+  }
+
   // ---------- report ----------
   var VL = { strong: 'Strong', arguable: 'Arguable', valid: 'Valid' };
   function showReport(r) {
@@ -241,14 +303,18 @@
         '<h3>If you need to escalate</h3><p class="small">Adapt this for Bima Bharosa or the Ombudsman:</p><div class="letter">' + esc(r.escalation) + '</div>'
       : '') +
       '<p class="small"><b>Important:</b> this report is based on the details you entered, your policy wording and IRDAI rules as of ' + nice(d.letter_date) + '. It is information to help you file your own complaint, not legal advice. Your insurer, or the Ombudsman if you escalate, decides the outcome. HonestClaim does not represent you or contact your insurer.</p>' +
-      '<p class="no-print"><a class="btn btn--wa" href="' + wa('Hi HonestClaim, I have a question about my kit report for ' + K.ref + '.') + '" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg>Questions about your report? WhatsApp us</a></p>';
+      '<p class="no-print"><a class="btn btn--wa" href="' + wa('Hi HonestClaim, I have a question about my kit report for ' + K.ref + '.') + '" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg>Questions about your report? WhatsApp us</a></p>' +
+      printHTML(r);
     form.hidden = true; report.hidden = false;
     nav.querySelectorAll('button').forEach(function (b) { b.removeAttribute('aria-current'); });
     window.scrollTo({ top: 0 }); report.focus();
     var lt = document.getElementById('letter'), lp = document.getElementById('letter-print');
-    function sync() { if (lp && lt) lp.textContent = lt.value; }
+    var pl = document.getElementById('pr-letter');
+    function sync() { if (lp && lt) lp.textContent = lt.value; if (pl) pl.textContent = lt ? lt.value : ''; }
     sync(); if (lt) lt.addEventListener('input', sync);
     document.getElementById('print').onclick = function () { sync(); window.print(); };
+    var pageCss = document.getElementById('pr-page') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'pr-page' }));
+    pageCss.textContent = '@page { @bottom-left { content: "HonestClaim · ' + String(K.ref).replace(/[^A-Z0-9-]/gi, '') + ' · Not legal advice"; } }';
     document.getElementById('edit').onclick = function () { step = 0; render(); window.scrollTo({ top: 0 }); };
     var copy = document.getElementById('copy');
     if (copy) copy.onclick = function () {
@@ -262,6 +328,11 @@
       a.download = 'grievance-letter-' + K.ref + '.txt'; document.body.appendChild(a); a.click(); a.remove();
     };
   }
+
+  // The saved PDF is named after the case.
+  var pageTitle = document.title;
+  window.addEventListener('beforeprint', function () { if (K && !report.hidden) document.title = 'HonestClaim report ' + K.ref; });
+  window.addEventListener('afterprint', function () { document.title = pageTitle; });
 
   // ---------- start ----------
   if (!t) { intro.textContent = ''; fail('This page needs your private kit link. If you have paid, message us on WhatsApp and we will send it.'); return; }
