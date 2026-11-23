@@ -772,4 +772,7 @@ svg { display: block; }
 
   /* Last section: the list of papers and the buttons only, no paper stack. */
   .stack-scene { display: none; }
+
+  /* No floating health items behind the sections on phones. */
+  .props { display: none; }
 }
