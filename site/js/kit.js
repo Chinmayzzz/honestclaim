@@ -148,7 +148,7 @@
   function applyWhen() {
     Array.prototype.forEach.call(form.querySelectorAll('[data-when]'), function (el) { el.hidden = !whenOk(el.getAttribute('data-when')); });
     var bs = document.getElementById('bill-sum');
-    if (bs) { var tot = HEADS.reduce(function (a, h) { return a + (Number(get('bill.' + h[0])) || 0); }, 0); bs.textContent = tot ? 'Bill total: ' + rupees(tot) + (S.paid ? ' · Deducted: ' + rupees(tot - Number(S.paid)) : '') : ''; }
+    if (bs) { var tot = HEADS.reduce(function (a, h) { return a + (Number(get('bill.' + h[0])) || 0); }, 0); bs.textContent = tot ? 'Bill total: ' + rupees(tot) + (S.paid && tot >= Number(S.paid) ? ' · Deducted: ' + rupees(tot - Number(S.paid)) : '') : ''; }
     var ls = document.getElementById('line-sum');
     if (ls) { var sum = (S.lines || []).reduce(function (a, l) { return a + (Number(l.amount) || 0); }, 0); ls.textContent = sum ? 'Deductions entered: ' + rupees(sum) : ''; }
   }
