@@ -699,3 +699,22 @@ textarea.lpaper { display: block; width: 100%; min-height: 40rem; resize: vertic
 .mdoc .vchip { flex: none; }
 .deliv > *, .co > * { min-width: 0; }
 .mdoc > * { min-width: 0; }
+
+/* The printed report is always ink on white paper, whatever theme the screen uses. */
+.pr {
+  --ink: #16132E; --soft: #4B5672; --faint: #6B7591; --line: #D5DAE6; --line-2: #B9C1D6;
+  --surface: #FFFFFF; --surface-2: #F6F4FF; --canvas: #FFFFFF; --violet: #5641E5;
+  color-scheme: light;
+}
+@media print {
+  .pr h1, .pr h2, .pr h3, .pr b, .pr dd, .pr td, .pr p, .pr li { color: #16132E; }
+  .pr .pr-sub, .pr .pr-legend, .pr .pr-fine, .pr .pr-steps p, .pr .pr-item p, .pr .pr-sum__main p { color: #4B5672; }
+  .pr .pr-tag--strong { color: #FFFFFF; }
+  .pr .pr-sum__main span { color: #128A5A; }
+  .pr .pr-item p b { color: #128A5A; }
+  .pr .pr-next, .pr .pr-next p { color: #FFFFFF; }
+  .pr .pr-next b { color: #FFE14D; }
+  .pr .pr-ok td span, .pr .pr-ok .num, .pr .pr-meta span, .pr .pr-facts dt, .pr .pr-table th, .pr .pr-n, .pr .pr-item dl { color: #6B7591; }
+  .pr .pr-item dt { color: #16132E; }
+  .pr .pr-note { color: #16132E; }
+}
