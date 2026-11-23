@@ -25,3 +25,6 @@ npm-debug.log*
 # Never commit customer documents
 uploads/
 *.pdf
+
+# The public sample report (fictional case) is the one PDF we publish.
+!site/assets/sample-report.pdf
