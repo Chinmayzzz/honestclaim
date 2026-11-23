@@ -24,6 +24,12 @@
   var back = document.getElementById('qback');
   var cutLine = document.getElementById('qcut');
   var waOk = document.getElementById('wa-ok');
+  var side = document.getElementById('qside');
+  var sumList = document.getElementById('sumlist');
+  var sumTitle = document.getElementById('sum-title');
+  var tip = document.getElementById('tip');
+  var stepper = document.getElementById('stepper');
+  var picked = document.getElementById('picked');
 
   function src() { return window.hcSource || { s: 'direct', c: null }; }
   function post(fn, body) {
@@ -61,7 +67,10 @@
     if (type === 'rejected') { cutLine.innerHTML = '<b>' + rupees(bill) + '</b> claimed and rejected'; cutLine.hidden = false; return; }
     if (paid == null) { cutLine.hidden = true; return; }
     if (paid > bill) { cutLine.textContent = 'The amount paid looks higher than the bill. Please check.'; cutLine.classList.add('is-warn'); cutLine.hidden = false; return; }
-    cutLine.innerHTML = '<b>' + rupees(bill - paid) + '</b> was cut, ' + Math.round((bill - paid) / bill * 100) + '% of your bill';
+    var cut = bill - paid, pc = Math.round(cut / bill * 100);
+    cutLine.innerHTML = '<div class="qcut__top"><p><b>' + rupees(cut) + '</b> was cut, ' + pc + '% of your bill</p><span class="qcut__live">Calculated as you type</span></div>' +
+      '<div class="qcut__bar" aria-hidden="true"><i style="width:' + (100 - pc) + '%"></i><i></i></div>' +
+      '<div class="qcut__key"><span><i class="k-paid"></i>Paid ' + rupees(paid) + '</span><span><i class="k-cut"></i>Cut ' + rupees(cut) + '</span></div>';
     cutLine.hidden = false;
   }
 
@@ -85,8 +94,11 @@
     var q = screens[k];
     if (!q.hasAttribute('data-auto')) return;
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn q__next q__again'; b.textContent = 'Next'; b.hidden = true;
-    q.appendChild(b);
+    b.type = 'button'; b.className = 'btn q__next q__again'; b.hidden = true;
+    b.innerHTML = 'Continue <svg class="arr" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>';
+    var foot = q.querySelector('.qfoot');
+    if (!foot) { foot = document.createElement('div'); foot.className = 'qfoot qfoot--again'; foot.innerHTML = '<span></span>'; q.appendChild(foot); }
+    foot.appendChild(b);
   });
   function answered(k) {
     var name = { type: 'claim_type', cashless: 'cashless', reason: 'reason', clause: 'clause_named', cover: 'cover' }[k];
@@ -99,10 +111,14 @@
     Object.keys(screens).forEach(function (k) { screens[k].hidden = k !== list[at]; });
     // The bar starts a little filled so the first screen doesn't feel like a long road.
     bar.style.width = (12 + Math.round(88 * at / (list.length - 1))) + '%';
-    count.textContent = at === 0 ? 'Free claim check' : 'Question ' + (at + 1) + ' of ' + list.length;
+    var left = list.length - at - 1;
+    count.textContent = 'Question ' + (at + 1) + ' of ' + list.length + ' · ' +
+      (left === 0 ? 'last step' : left >= 6 ? 'about 2 min left' : left >= 3 ? 'about 1 min left' : 'under a minute left');
     back.hidden = at === 0;
     errorBox.hidden = true;
     refresh();
+    summary();
+    tips(list[at]);
     var again = screens[list[at]].querySelector('.q__again');
     var rNext = screens.reason.querySelector('.q__next:not(.q__again)');
     if (again) again.hidden = !answered(list[at]) || (list[at] === 'reason' && rNext && !rNext.hidden);
@@ -131,6 +147,70 @@
     var rAgain = screens.reason.querySelector('.q__again');
     if (rAgain && showQ.accident) rAgain.hidden = true;
     showCut();
+    if (picked) picked.textContent = items.length + ' selected';
+    if (side) summary();
+  }
+
+  // ---------- Running summary (laptops and tablets) ----------
+  var NAMES = {
+    claim_type: { short_paid: 'Paid less than bill', rejected: 'Rejected' },
+    cashless: { yes: 'Cashless', no: 'Reimbursement' },
+    items: { room_rent: 'Room rent', non_payable: 'Non-payable', reasonable_customary: 'R&C', copay: 'Co-pay', deductible: 'Deductible', sub_limit: 'Sub-limit', other: 'Other' },
+    reason: { waiting_ped: 'Waiting period / PED', waiting_initial: 'First 30 days', non_disclosure: 'Non-disclosure', not_justified: 'Not needed', exclusion: 'Exclusion', documents: 'Documents', other: 'Other' },
+    yn: { yes: 'Yes', no: 'No', unsure: 'Not sure' },
+    cover: { lt1: 'Under 1 year', '1to3': '1 to 3 years', '3to5': '3 to 5 years', '5plus': '5+ years' }
+  };
+  function summary() {
+    if (!sumList) return;
+    var list = order(), type = val('claim_type'), bill = amount('bill'), paid = amount('paid');
+    var items = Array.prototype.map.call(form.querySelectorAll('[name="items"]:checked'), function (i) { return NAMES.items[i.value]; });
+    var rows = [
+      ['type', 'What happened', type ? NAMES.claim_type[type] : ''],
+      ['insurer', 'Insurer', form.insurer.value.trim()],
+      ['cashless', 'How it was claimed', val('cashless') ? NAMES.cashless[val('cashless')] : ''],
+      ['amounts', type === 'rejected' ? 'Amount claimed' : 'Bill · Paid', bill ? (type === 'rejected' ? rupees(bill) : rupees(bill) + (paid != null ? ' · ' + rupees(paid) : '')) : '']
+    ];
+    if (type !== 'rejected' && bill && paid != null && paid <= bill) rows.push(['amounts', 'Amount cut', '<mark>' + rupees(bill - paid) + ' (' + Math.round((bill - paid) / bill * 100) + '%)</mark>', true]);
+    if (type === 'rejected') rows.push(['reason', 'Reason', val('reason') ? NAMES.reason[val('reason')] : '']);
+    else rows.push(['items', 'What was cut', items.join(', ')]);
+    if (val('room_limit')) rows.push(['items', 'Room-rent limit', NAMES.yn[val('room_limit')]]);
+    rows.push(['clause', 'Clause named', val('clause_named') ? NAMES.yn[val('clause_named')] : '']);
+    rows.push(['cover', 'Insured without break', val('cover') ? NAMES.cover[val('cover')] : '']);
+    var cur = list[at];
+    sumTitle.textContent = cur === 'contact' ? 'Review your answers' : 'Your claim so far';
+    sumList.innerHTML = rows.map(function (r) {
+      var i = list.indexOf(r[0]);
+      var v = r[2] ? (r[3] ? r[2] : esc(r[2])) : (r[0] === cur ? '<em class="is-now">Filling in…</em>' : '<em>—</em>');
+      var edit = r[2] && i > -1 && i !== at ? ' <button type="button" class="sumlist__edit" data-go="' + i + '">Edit</button>' : '';
+      return '<div><dt>' + r[1] + '</dt><dd>' + v + edit + '</dd></div>';
+    }).join('');
+  }
+  if (sumList) sumList.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (b) show(Number(b.getAttribute('data-go')));
+  });
+
+  // ---------- A tip beside each question ----------
+  var TIPS = {
+    type: ['i-file', 'Keep your settlement letter handy', 'That’s all you need for the free check. No bill or policy yet, and nothing to upload.'],
+    insurer: ['i-file', 'TPA or insurer?', 'If a TPA (like Medi Assist or Paramount) sent the letter, you can type the insurer named on it, or the TPA.'],
+    cashless: ['i-shield', 'Private by default', 'Your answers are deleted after 90 days unless you buy the kit.'],
+    amounts: ['letter', 'Where to find it', ''],
+    items: ['i-help', 'Don’t know a term?', 'Tick what looks closest. Nothing here commits you to anything, and the kit checks every line.'],
+    reason: ['i-help', 'Not sure which one?', 'Pick the closest. The kit reads the exact words against your policy.'],
+    clause: ['i-file', 'Why this matters', 'Insurers should say which clause supports each cut. When none is named, that’s often worth asking about.'],
+    cover: ['i-clock', 'Why this matters', 'Waiting periods and some exclusions depend on how long you’ve been continuously insured.'],
+    contact: ['i-clock', 'Your result appears instantly', 'On this screen, with a case reference you can use with us on WhatsApp.']
+  };
+  function tips(k) {
+    if (!tip) return;
+    var t = TIPS[k] || TIPS.type;
+    if (t[0] === 'letter') {
+      tip.innerHTML = '<p class="tip__title">Where to find it</p><div class="mapl" aria-hidden="true"><small>Settlement letter</small>' +
+        '<span><em>Policy no.</em><em>••••2291</em></span><span class="is-on"><em>Amount claimed <i>1</i></em><em>1,84,300</em></span><span><em>Deductions</em><em>70,630</em></span><span class="is-on"><em>Amount approved <i>2</i></em><em>1,13,670</em></span><span><em>Mode</em><em>Cashless</em></span></div>' +
+        '<p class="tip__note">Labels vary by insurer. Look for the total claimed and the final settled amount.</p>';
+      return;
+    }
+    tip.innerHTML = '<p class="tip__title"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#' + t[0] + '"/></svg>' + t[1] + '</p><p class="tip__note">' + t[2] + '</p>';
   }
 
   function fail(msg) {
@@ -220,47 +300,87 @@
       consent: true, consent_version: CONSENT_VERSION, website: form.website.value,
       answers: answers, source: src().s, campaign: src().c || null
     }).then(function (d) {
-      var saved = { ref: d.ref, secret: d.secret, name: form.name.value.trim(), result: d.result, insurer: form.insurer.value.trim() };
+      var saved = { ref: d.ref, secret: d.secret, name: form.name.value.trim(), result: d.result, insurer: form.insurer.value.trim(), bill: amount('bill') };
       try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e2) {}
       showResult(saved);
     }).catch(function (err) {
       fail(err.message);
-    }).then(function () { sendBtn.disabled = false; sendBtn.textContent = 'See my result'; });
+    }).then(function () { sendBtn.disabled = false; sendBtn.innerHTML = 'See my result ' + ARROW; });
   });
 
   // ---------- Result ----------
   var LABEL = { challengeable: 'Often challengeable', depends: 'Depends on your documents', valid: 'Usually valid' };
+  var CHIP = { challengeable: 'amber', depends: 'lav', valid: 'green' };
+  var RANK = { challengeable: 0, depends: 1, valid: 2 };
   var TICK = '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>';
+  var ARROW = '<svg class="arr" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>';
+  function gauge(overall) {
+    // Needle: green (left) = usually valid, lavender (top) = depends, amber (right) = worth challenging.
+    var ang = overall === 'worth_challenging' ? 38 : overall === 'maybe' ? 0 : -38;
+    return '<svg class="gauge" viewBox="0 0 120 70" aria-hidden="true">' +
+      '<path d="M14 62a46 46 0 0 1 25-41" class="g-green"/><path d="M45 18a46 46 0 0 1 30 0" class="g-lav"/><path d="M81 21a46 46 0 0 1 25 41" class="g-amber"/>' +
+      '<g transform="rotate(' + ang + ' 60 62)"><path d="M60 62L60 26" class="g-needle"/></g><circle cx="60" cy="62" r="4" class="g-hub"/></svg>';
+  }
   function showResult(c) {
-    var r = c.result;
+    var r = c.result, quiet = r.overall === 'likely_valid';
+    var counts = r.counts || { challengeable: 0, depends: 0, valid: 0 };
+    r.points.forEach(function (p) { if (!r.counts) counts[p.verdict] = (counts[p.verdict] || 0) + 1; });
+    var total = Math.max(1, counts.challengeable + counts.depends + counts.valid);
     var headline = r.overall === 'worth_challenging' ? 'Some of this looks worth challenging'
       : r.overall === 'maybe' ? 'It depends on what your documents say' : 'These cuts look like they follow the rules';
-    var intro = r.overall === 'likely_valid'
-      ? 'From your answers, the deductions look like standard policy terms. The kit checks them line by line, but it may not find anything to recover. If you are unsure, ask us on WhatsApp first.'
-      : 'Here is what your answers suggest. The kit checks every line against your policy and IRDAI rules, and writes your grievance letter.';
-    var pts = r.points.map(function (p) {
-      return '<div class="verdict"><div class="verdict__head"><span>' + esc(p.title) + '</span><span class="tag tag--' + p.verdict + '">' + LABEL[p.verdict] + '</span></div><p>' + esc(p.why) + '</p></div>';
+    var intro = r.overall === 'worth_challenging'
+      ? 'Based on your answers, part of the ' + (r.disputed ? rupees(r.disputed) + ' ' : '') + 'cut may not follow the rules. Other parts look fair, and we’ll say so. Here’s what we found.'
+      : r.overall === 'maybe'
+      ? 'Your answers don’t settle it either way. Whether the cuts hold up depends on what your bill and policy say. Here’s what we found.'
+      : 'From your answers, the deductions look like standard policy terms. The kit checks them line by line, but it may not find anything to recover. If you’re unsure, ask us on WhatsApp first.';
+    var gaugeText = r.overall === 'worth_challenging' ? 'Worth challenging' : r.overall === 'maybe' ? 'Depends on your papers' : 'Likely valid';
+    var pts = r.points.slice().sort(function (x, y) { return RANK[x.verdict] - RANK[y.verdict]; }).map(function (p) {
+      return '<article class="rv rv--' + CHIP[p.verdict] + '"><div class="rv__head"><h3>' + esc(p.title) + '</h3><span class="vchip vchip--' + CHIP[p.verdict] + '">' + LABEL[p.verdict] + '</span></div><p>' + esc(p.why) + '</p></article>';
     }).join('');
-    var quiet = r.overall === 'likely_valid';
+    var mix = ['challengeable', 'depends', 'valid'].map(function (k) {
+      return '<li><span class="vchip vchip--' + CHIP[k] + '">' + LABEL[k].replace(' on your documents', '') + '</span><i class="mixbar mixbar--' + CHIP[k] + '" style="--w:' + Math.round((counts[k] || 0) / total * 100) + '%"></i><b>' + (counts[k] || 0) + '</b></li>';
+    }).join('');
+    var paidPc = r.disputed && c.bill ? Math.round((c.bill - r.disputed) / c.bill * 100) : null;
     result.innerHTML =
-      '<div class="result__head"><h2>' + headline + '</h2><p>Your case reference is <b class="done__ref">' + esc(c.ref) + '</b>. ' + intro + '</p></div>' +
-      (r.disputed > 0 ? '<div class="figure"><span>Amount in dispute</span><b>' + rupees(r.disputed) + '</b><span>Bill minus what the insurer paid. Not all of it may be recoverable.</span></div>' : '') +
-      '<div class="verdicts">' + pts + '</div>' +
-      '<div class="offer' + (quiet ? ' offer--quiet' : '') + '" id="offer">' +
-        '<h3>Your full report and grievance letter</h3>' +
-        '<p class="offer__price">₹99 <span>one time, no share of what you recover</span></p>' +
-        '<ul class="ticks">' +
-          '<li>' + TICK + 'Enter the figures from your letter and bill; the kit checks every line against your policy and IRDAI rules</li>' +
-          '<li>' + TICK + 'Tells you which cuts are valid, so you only argue what the rules support</li>' +
-          '<li>' + TICK + 'A grievance letter in your name, ready to send, plus the next steps and dates</li>' +
-          '<li>' + TICK + 'Instant, on this website. Use it for 30 days.</li>' +
-        '</ul>' +
-        '<button class="btn" type="button" id="pay">Pay ₹99 and open the kit</button>' +
-        '<p class="offer__small" id="pay-note">Secure payment by Razorpay: UPI, cards, net banking. You file the complaint yourself; no one can promise the outcome.</p>' +
+      '<div class="res">' +
+      '<div class="res__main">' +
+        '<p class="res__meta"><span class="pill-note pill-note--green">✓ Check complete</span>Case reference <code class="done__ref">' + esc(c.ref) + '</code><span>saved for 90 days</span></p>' +
+        '<h1 class="res__title">' + headline + '</h1>' +
+        '<p class="res__intro">' + intro + '</p>' +
+        '<div class="card overview">' +
+          (r.disputed > 0 ? '<div class="ov ov--amt"><small>Amount in dispute</small><b>' + rupees(r.disputed) + '</b><p>Bill minus what the insurer paid. Not all of it may be recoverable.</p>' +
+            (paidPc != null ? '<div class="qcut__bar" aria-hidden="true"><i style="width:' + paidPc + '%"></i><i></i></div><div class="qcut__key"><span>Paid ' + paidPc + '%</span><span>Cut ' + (100 - paidPc) + '%</span></div>' : '') + '</div>' : '') +
+          '<div class="ov ov--mix"><small>What we found</small><ul class="mix">' + mix + '</ul></div>' +
+          '<div class="ov ov--gauge">' + gauge(r.overall) + '<b>' + gaugeText + '</b><small>Overall, from your answers</small></div>' +
+        '</div>' +
+        '<a class="btn m-only res__jump" href="#offer">' + (quiet ? 'See what the ₹99 kit includes' : 'Get my audit kit · ₹99') + ' ' + ARROW + '</a>' +
+        '<div class="res__sec"><h2>Each type of cut, explained</h2><span>Sorted by what’s worth your attention</span></div>' +
+        '<div class="rvs">' + pts + '</div>' +
+        '<h2 class="res__h">What happens next</h2>' +
+        '<ol class="card nexts"><li><small>01 · Now</small><b>Open the audit kit</b><p>₹99 once. Opens instantly after payment.</p></li><li><small>02 · 15–20 min</small><b>Type in your figures</b><p>From your bill, letter and policy. We check each line.</p></li><li><small>03 · Same day</small><b>Send your letter</b><p>To the insurer’s grievance officer, in your name.</p></li></ol>' +
       '</div>' +
-      '<a class="btn btn--wa" href="' + wa('Hi HonestClaim, my case reference is ' + c.ref + '. I have a question about my claim.') + '" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg>Questions? Message us on WhatsApp</a>' +
-      '<p class="claim__small"><a href="/check" id="again">Check another claim</a></p>';
-    form.hidden = true; head.hidden = true; if (prog) prog.hidden = true; result.hidden = false;
+      '<aside class="res__side">' +
+        '<div class="card offer' + (quiet ? ' offer--quiet' : '') + '" id="offer">' +
+          '<p class="offer__eyebrow">' + (quiet ? 'If you still want to be sure' : 'Recommended next step') + '</p>' +
+          '<h3>Find out exactly what you can recover</h3>' +
+          '<p class="offer__price">₹99 <span>one time · no share of recovery</span></p>' +
+          '<div class="offer__peek" aria-hidden="true"><span class="offer__lock">Worked out in the kit</span><span><em>May be recoverable</em><i></i></span><span><em>Lines to challenge</em><i></i></span><span><em>Reply due from insurer</em><i></i></span></div>' +
+          '<ul class="ticks">' +
+            '<li>' + TICK + 'Every line of your bill checked against your policy and IRDAI rules</li>' +
+            '<li>' + TICK + 'Which cuts are valid, so you only argue what the rules support</li>' +
+            '<li>' + TICK + 'Grievance letter in your name, ready to send</li>' +
+            '<li>' + TICK + 'Next steps and deadlines, 30 days access</li>' +
+          '</ul>' +
+          '<button class="btn" type="button" id="pay">Get my audit kit · ₹99 ' + ARROW + '</button>' +
+          '<p class="offer__small" id="pay-note"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg>Secure payment by Razorpay · UPI, cards, net banking</p>' +
+        '</div>' +
+        '<a class="card unsure" href="' + wa('Hi HonestClaim, my case reference is ' + c.ref + '. I have a question about my claim.') + '" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg><span><b>Not sure yet?</b> Ask us on WhatsApp with ' + esc(c.ref) + '</span></a>' +
+        '<p class="claim__small">You file the complaint yourself. No one can promise the outcome; we make sure your case is stated correctly.</p>' +
+        '<p class="claim__small"><a href="/check?new" id="again">Check another claim</a></p>' +
+      '</aside>' +
+      '</div>';
+    document.getElementById('qlayout').hidden = true; if (prog) prog.hidden = true; result.hidden = false;
+    if (stepper) Array.prototype.forEach.call(stepper.children, function (li, i) { li.className = i === 0 ? 'is-done' : i === 1 ? 'is-on' : ''; if (i === 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
     result.focus(); window.scrollTo({ top: 0 });
     document.getElementById('pay').addEventListener('click', function () { pay(c); });
     document.getElementById('again').addEventListener('click', function () { try { localStorage.removeItem(STORE); } catch (e) {} });
@@ -287,7 +407,7 @@
         key: o.key, order_id: o.order_id, amount: o.amount, currency: 'INR',
         name: 'HonestClaim', description: 'Audit kit · ' + o.ref,
         prefill: { name: o.name, contact: o.contact }, notes: { ref: o.ref },
-        theme: { color: '#0E1B3D' },
+        theme: { color: '#5641E5' },
         handler: function (resp) {
           payNote('Payment received. Opening your kit…');
           post('pay', { action: 'verify', ref: c.ref, secret: c.secret, razorpay_order_id: resp.razorpay_order_id, razorpay_payment_id: resp.razorpay_payment_id, razorpay_signature: resp.razorpay_signature })
@@ -296,12 +416,12 @@
               payNote(esc(err.message) + ' <a href="' + wa('Hi HonestClaim, I paid for the kit for case ' + c.ref + ' (payment ' + resp.razorpay_payment_id + ') but could not open it.') + '">Message us on WhatsApp</a> and we will send your kit link.');
             });
         },
-        modal: { ondismiss: function () { btn.disabled = false; btn.textContent = 'Pay ₹99 and open the kit'; } }
+        modal: { ondismiss: function () { btn.disabled = false; btn.innerHTML = 'Get my audit kit · ₹99 ' + ARROW; } }
       });
       rz.on('payment.failed', function () { payNote('The payment did not go through. You have not been charged twice; try again, or message us on WhatsApp.'); });
       rz.open();
     }).catch(function (err) {
-      btn.disabled = false; btn.textContent = 'Pay ₹99 and open the kit';
+      btn.disabled = false; btn.innerHTML = 'Get my audit kit · ₹99 ' + ARROW;
       if (err.status === 409 || err.status === 503) {
         payNote(esc(err.message) + ' <a href="' + wa('Hi HonestClaim, my case reference is ' + c.ref + '. I would like the ₹99 audit kit.') + '">Open WhatsApp</a>');
       } else payNote(esc(err.message));

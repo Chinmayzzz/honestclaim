@@ -25,7 +25,7 @@
     var label = mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
     buttons.forEach(function (b) { b.setAttribute('aria-label', label); });
     if (saved()) {
-      var bar = mode === 'dark' ? '#0A1226' : '#EEF1F7';
+      var bar = mode === 'dark' ? '#0E0C1D' : '#FAF9FE';
       metas.forEach(function (m) { m.setAttribute('content', bar); });
     }
   }
@@ -42,148 +42,6 @@
   });
   device.addEventListener('change', function () { if (!saved()) show(current()); });
   show(current());
-})();
-
-// ---------- Cursor glow and tilt ----------
-// Sets --gx/--gy (viewport px) for the highlighter glow in the page background.
-(function () {
-  'use strict';
-
-  var root = document.documentElement;
-  var x = 0, y = 0, queued = false;
-
-  function apply() {
-    queued = false;
-    root.style.setProperty('--gx', x + 'px');
-    root.style.setProperty('--gy', y + 'px');
-  }
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function move(cx, cy) {
-    x = cx; y = cy;
-    if (!queued) { queued = true; window.requestAnimationFrame(apply); }
-  }
-  window.addEventListener('pointermove', function (e) { move(e.clientX, e.clientY); }, { passive: true });
-  // On touch screens the glow follows the finger, including while scrolling.
-  window.addEventListener('touchstart', function (e) { var t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
-  window.addEventListener('touchmove', function (e) { var t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
-
-  // Cards marked data-tilt lean toward the cursor while it is over them.
-  if (calm) return;
-  Array.prototype.forEach.call(document.querySelectorAll('[data-tilt]'), function (el) {
-    el.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
-      var r = el.getBoundingClientRect();
-      var px = (e.clientX - r.left) / r.width - 0.5;
-      var py = (e.clientY - r.top) / r.height - 0.5;
-      el.style.setProperty('--ry', (px * 16).toFixed(2) + 'deg');
-      el.style.setProperty('--rx', (py * -12).toFixed(2) + 'deg');
-    });
-    el.addEventListener('pointerleave', function () {
-      el.style.removeProperty('--ry');
-      el.style.removeProperty('--rx');
-    });
-  });
-})();
-
-// ---------- Hero bill: fit the screen, tap to straighten ----------
-(function () {
-  'use strict';
-
-  var stage = document.querySelector('.hero__stage');
-  var scene = document.querySelector('.bill-scene');
-  var bill = document.querySelector('.bill');
-  if (!stage || !scene || !bill) return;
-
-  function fit() {
-    var wide = window.matchMedia('(min-width: 60rem)').matches;
-    var scale;
-    if (wide) {
-      // Laptop: the tilted sheet needs about 930px beside the text.
-      var room = window.innerWidth - stage.getBoundingClientRect().left - 24;
-      scale = Math.max(0.35, Math.min(1, room / 930));
-      stage.style.removeProperty('--stage-h');
-    } else {
-      // Phone and tablet: the bill spans the column under the text.
-      scale = Math.max(0.3, Math.min(0.9, stage.clientWidth / 960));
-    }
-    scene.style.setProperty('--fit', scale.toFixed(3));
-    if (!wide) {
-      // Make the space as tall as the tilted bill, so nothing overlaps.
-      var top = stage.getBoundingClientRect().top;
-      var r = bill.getBoundingClientRect();
-      stage.style.setProperty('--stage-h', Math.ceil(r.bottom - top + 20) + 'px');
-    }
-  }
-
-  stage.addEventListener('click', function () {
-    var flat = !stage.classList.contains('is-flat');
-    if (flat) {
-      // Stop floating from where the bill is now, then ease it back to rest.
-      var now = getComputedStyle(scene).translate;
-      stage.classList.add('is-flat');
-      scene.style.translate = now === 'none' ? '' : now;
-      void scene.offsetWidth;
-      scene.classList.add('is-settling');
-      scene.style.translate = '0px 0px';
-    } else {
-      scene.classList.remove('is-settling');
-      scene.style.removeProperty('translate');
-      stage.classList.remove('is-flat');
-    }
-    stage.title = flat ? 'Tap to tilt the bill' : 'Tap to straighten the bill';
-    setTimeout(fit, 650);
-  });
-  window.addEventListener('resize', fit);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-  window.addEventListener('load', fit);
-  fit();
-})();
-
-// ---------- Swipe rows: dots under the What we check cards on phones ----------
-(function () {
-  'use strict';
-
-  var row = document.querySelector('.flips');
-  var dots = document.querySelectorAll('.flips__hint i');
-  if (!row || !dots.length) return;
-  var cards = row.querySelectorAll('.flip');
-  var queued = false;
-
-  function mark() {
-    queued = false;
-    var box = row.getBoundingClientRect(), mid = box.left + box.width / 2, best = 0, bestD = Infinity;
-    Array.prototype.forEach.call(cards, function (c, i) {
-      var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid);
-      if (d < bestD) { bestD = d; best = i; }
-    });
-    Array.prototype.forEach.call(dots, function (dot, i) { dot.classList.toggle('on', i === best); });
-  }
-  row.addEventListener('scroll', function () {
-    if (!queued) { queued = true; window.requestAnimationFrame(mark); }
-  }, { passive: true });
-  mark();
-})();
-
-// ---------- Ticker: tap or click to pause and resume ----------
-(function () {
-  'use strict';
-
-  var ticker = document.querySelector('.ticker');
-  if (!ticker) return;
-  ticker.addEventListener('click', function () { ticker.classList.toggle('is-paused'); });
-})();
-
-// ---------- Flip cards ----------
-// Hover flips them on a laptop (CSS). A tap, click or key press toggles them.
-(function () {
-  'use strict';
-
-  Array.prototype.forEach.call(document.querySelectorAll('.flip'), function (card) {
-    card.addEventListener('click', function () {
-      card.setAttribute('aria-pressed', card.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-    });
-  });
 })();
 
 // ---------- Steps: pop up when the section scrolls into view ----------
@@ -245,137 +103,6 @@
   seen.observe(steps);
 })();
 
-// ---------- Document stack ----------
-// Clicking the stack sends the top document over and under the others.
-// Clicking a document's name on the left brings that document to the top.
-(function () {
-  'use strict';
-
-  var stack = document.querySelector('.stack');
-  var buttons = document.querySelectorAll('.doc');
-  if (!stack || !buttons.length) return;
-
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var order = Array.prototype.slice.call(stack.querySelectorAll('.sheet')); // bottom to top
-  var busy = false, wanted = null;
-
-  function top() { return order[order.length - 1]; }
-
-  function place() {
-    order.forEach(function (sheet, i) { sheet.style.setProperty('--i', i); });
-    var name = top().getAttribute('data-doc');
-    buttons.forEach(function (b) {
-      b.parentNode.classList.toggle('is-active', b.getAttribute('data-doc') === name);
-    });
-  }
-
-  function turn() {
-    if (busy) return;
-    var sheet = order.pop();
-    order.unshift(sheet);
-
-    function done() {
-      sheet.classList.remove('is-flipping');
-      busy = false;
-      if (wanted && top().getAttribute('data-doc') !== wanted) turn(); else wanted = null;
-    }
-
-    var visible = stack.offsetParent !== null;
-    if (!visible) { place(); done(); return; }
-
-    busy = true;
-    sheet.classList.add('is-flipping');
-    // The others rise while the flipped sheet travels; it lands at the bottom.
-    order.forEach(function (s, i) { if (s !== sheet) s.style.setProperty('--i', i); });
-    sheet.addEventListener('animationend', function () {
-      place();
-      done();
-    }, { once: true });
-    var name = top().getAttribute('data-doc');
-    buttons.forEach(function (b) {
-      b.parentNode.classList.toggle('is-active', b.getAttribute('data-doc') === name);
-    });
-  }
-
-  stack.addEventListener('click', function () { wanted = null; turn(); });
-  buttons.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var name = b.getAttribute('data-doc');
-      if (top().getAttribute('data-doc') === name && !busy) return;
-      wanted = name;
-      turn();
-    });
-  });
-  place();
-})();
-
-// ---------- Scroll-linked effects ----------
-// The 29 day-pages stand up one by one, and the document stack opens.
-(function () {
-  'use strict';
-
-  var days = document.querySelector('.days__ticks');
-  var ticks = days ? days.children : [];
-  var stack = document.querySelector('.stack');
-  var scene = document.querySelector('.stack-scene');
-  if (!days && !stack) return;
-
-  var queued = false, shown = 0, opened = 0.15;
-  function clamp(n) { return n < 0 ? 0 : n > 1 ? 1 : n; }
-
-  function update() {
-    queued = false;
-    var vh = window.innerHeight;
-
-    if (days) {
-      var d = days.getBoundingClientRect();
-      // Once a day-page has stood up it stays up, even when scrolling back.
-      var n = Math.max(shown, Math.round(clamp((vh * 0.9 - d.top) / (vh * 0.45)) * ticks.length));
-      if (n !== shown) {
-        for (var i = 0; i < ticks.length; i++) ticks[i].classList.toggle('on', i < n);
-        shown = n;
-      }
-    }
-    if (stack && scene) {
-      var s = scene.getBoundingClientRect();
-      // The stack opens as it comes into view and stays open.
-      opened = Math.max(opened, 0.15 + clamp((vh * 0.95 - s.top) / (vh * 0.6)) * 0.85);
-      stack.style.setProperty('--open', opened.toFixed(3));
-    }
-  }
-  function queue() { if (!queued) { queued = true; window.requestAnimationFrame(update); } }
-
-  window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', queue);
-  update();
-})();
-
-// ---------- Health props: move with the scroll ----------
-// Each section's props shift up or down a little as it passes (--p, -0.5 to 0.5).
-(function () {
-  'use strict';
-
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var groups = Array.prototype.slice.call(document.querySelectorAll('.props'));
-  if (!groups.length) return;
-  var queued = false;
-
-  function update() {
-    queued = false;
-    var vh = window.innerHeight;
-    groups.forEach(function (g) {
-      var r = g.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > vh + 200) return;
-      var p = (vh - r.top) / (vh + r.height) - 0.5;
-      g.style.setProperty('--p', Math.max(-0.6, Math.min(0.6, p)).toFixed(3));
-    });
-  }
-  function queue() { if (!queued) { queued = true; window.requestAnimationFrame(update); } }
-  window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', queue);
-  update();
-})();
-
 // ---------- Reveal: on phones and tablets, blocks fade up as they arrive ----------
 (function () {
   'use strict';
@@ -383,7 +110,7 @@
   if (!window.matchMedia('(max-width: 59.99rem)').matches) return;
   if (!('IntersectionObserver' in window)) return;
 
-  var items = document.querySelectorAll('.head, .vow, .receipt, .days, .ledger, .faq, .docs, .start__lead, .stack-scene');
+  var items = document.querySelectorAll('.head, .step, .ctable, .cuts, .plan, .prep__card, .qa, .cta');
   var seen = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (e.isIntersecting) { e.target.classList.add('is-seen'); seen.unobserve(e.target); }
@@ -445,7 +172,7 @@
   }
   document.body.classList.add('has-dock');
   new IntersectionObserver(function (e) { heroIn = e[0].isIntersecting; update(); }, { threshold: 0.15 }).observe(hero);
-  var ends = [document.querySelector('.start__act'), document.querySelector('.foot')].filter(Boolean);
+  var ends = [document.querySelector('.cta'), document.querySelector('.foot')].filter(Boolean);
   var seen = new Map();
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) { seen.set(en.target, en.isIntersecting); });
