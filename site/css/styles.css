@@ -805,3 +805,19 @@ svg { display: block; }
   body.has-dock .foot { padding-bottom: 5.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .dock { transition: none; } }
+
+/* ---------- Compact footer on phones (at most a third of the screen) ---------- */
+@media (max-width: 43.99rem) {
+  .foot { padding-block: 1.25rem 1.5rem; font-size: .8125rem; line-height: 1.45; }
+  .foot__in { gap: .6rem; }
+  .foot__in > .brand { display: none; }
+  .foot__links { gap: 0 1rem; }
+  .foot__links a, .foot__contact a { padding-block: .3rem; }
+  .foot__contact { gap: 0 1rem; }
+  .foot__note { font-size: .75rem; line-height: 1.4; }
+  .foot__copy { font-size: .75rem; }
+  .foot__faq { gap: .5rem; padding-bottom: .75rem; }
+  .foot__faq h2 { font-size: 1.125rem; }
+  .faq--foot summary { font-size: .9375rem; padding-block: .6rem; }
+  .faq--foot details p { font-size: .875rem; }
+}
