@@ -413,6 +413,33 @@
   });
 })();
 
+// ---------- Sticky "Free check" bar on phones ----------
+// Appears once the landing area has scrolled away; steps aside when the last
+// section's own button (or the footer) is on screen.
+(function () {
+  'use strict';
+  var dock = document.getElementById('dock');
+  var hero = document.querySelector('.hero');
+  if (!dock || !hero || !('IntersectionObserver' in window)) return;
+  var links = dock.querySelectorAll('a');
+  var heroIn = true, endIn = false;
+  function update() {
+    var on = !heroIn && !endIn;
+    dock.classList.toggle('is-on', on);
+    dock.setAttribute('aria-hidden', on ? 'false' : 'true');
+    Array.prototype.forEach.call(links, function (a) { a.tabIndex = on ? 0 : -1; });
+  }
+  document.body.classList.add('has-dock');
+  new IntersectionObserver(function (e) { heroIn = e[0].isIntersecting; update(); }, { threshold: 0.15 }).observe(hero);
+  var ends = [document.querySelector('.start__act'), document.querySelector('.foot')].filter(Boolean);
+  var seen = new Map();
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { seen.set(en.target, en.isIntersecting); });
+    endIn = Array.from(seen.values()).some(Boolean); update();
+  });
+  ends.forEach(function (el) { io.observe(el); });
+})();
+
 // ---------- Visit counter (no cookies, no third parties) ----------
 // Counts one visit per browser tab session: which page it started on, where the visitor
 // came from (a ?utm_source link, or the site that linked here) and phone or computer.

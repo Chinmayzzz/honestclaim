@@ -97,3 +97,34 @@ body:has(.help) { padding-bottom: 4.5rem; }
   .verdict, .figure { box-shadow: none; break-inside: avoid; }
 }
 .print-only { display: none; }
+
+/* ---------- Free check: one question per screen ---------- */
+.qtop { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; }
+.qback { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .25rem; border: 0; background: none; color: var(--ink); font: 700 1rem var(--font); cursor: pointer; }
+.qback span { font-size: 1.5rem; line-height: 1; }
+.qcount { margin-left: auto; font-size: .9375rem; font-weight: 600; color: var(--soft); }
+.qprog { height: 8px; margin: .5rem 0 1.75rem; border-radius: 999px; background: var(--line); overflow: hidden; }
+.qprog span { display: block; height: 100%; width: 12%; border-radius: inherit; background: var(--mark); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .12); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+.qform { max-width: 36rem; }
+.q { display: grid; gap: 1.1rem; }
+.q__title { font-size: clamp(1.5rem, 4.5vw, 2.125rem); line-height: 1.15; letter-spacing: -0.02em; }
+.q__title:focus { outline: none; }
+.q__title label { font: inherit; }
+.q__help { margin-top: -.5rem; color: var(--soft); font-size: 1rem; }
+.choice--big { grid-template-columns: 1fr !important; }
+.choice--big .choice__opt { min-height: 3.75rem; font-size: 1.0625rem; }
+.q .btn { justify-self: start; min-width: 9rem; justify-content: center; }
+.qchips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.qchip { min-height: 44px; padding: .45rem .9rem; border: 2px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 .9375rem var(--font); cursor: pointer; }
+.qchip:hover, .qchip:focus-visible { border-color: var(--ink); }
+.qcut { padding: .75rem 1rem; border-radius: 8px; background: rgba(255, 225, 77, .22); border-left: 4px solid var(--mark); font-size: 1rem; }
+.qcut b { font-size: 1.125rem; }
+.qcut.is-warn { background: rgba(214, 69, 65, .12); border-left-color: #D64541; }
+.field__ok { display: inline-flex; align-items: center; gap: .35rem; margin-top: .35rem; color: #128A5A; font-weight: 700; font-size: .9375rem; }
+[data-theme-mode="dark"] .field__ok { color: #4CD49A; }
+.field__ok svg { width: 1rem; height: 1rem; }
+.field.is-ok .field__phone input, .field.is-ok .field__phone span { border-color: #128A5A; }
+@media (max-width: 43.99rem) {
+  .q .btn { justify-self: stretch; }
+  .qprog { margin-bottom: 1.25rem; }
+}

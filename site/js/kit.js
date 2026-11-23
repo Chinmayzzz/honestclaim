@@ -20,6 +20,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rupees(n) { return '₹' + Math.round(n || 0).toLocaleString('en-IN'); }
   function range(lo, hi) { return lo > 0 ? rupees(lo) + (hi > lo ? '–' + rupees(hi) : '') : 'Up to ' + rupees(hi); }
+  function money(v) { var d = String(v == null ? '' : v).replace(/\D/g, '').slice(0, 9); return d ? Number(d).toLocaleString('en-IN') : ''; }
   function nice(iso) { if (!iso) return ''; var d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function post(body) {
     return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -40,7 +41,7 @@
     opts = opts || {}; var id = 'f' + (++uid); var v = get(path); v = v == null ? '' : v;
     var attrs = ' id="' + id + '" data-path="' + path + '"' + (opts.ph ? ' placeholder="' + esc(opts.ph) + '"' : '') + (opts.max ? ' maxlength="' + opts.max + '"' : '');
     var el = type === 'money'
-      ? '<div class="field__rupee"><span aria-hidden="true">₹</span><input type="number" inputmode="numeric" min="0" step="1"' + attrs + ' value="' + esc(v) + '"></div>'
+      ? '<div class="field__rupee"><span aria-hidden="true">₹</span><input type="text" inputmode="numeric" autocomplete="off" data-money' + attrs + ' value="' + esc(money(v)) + '"></div>'
       : '<input type="' + (type || 'text') + '"' + (type === 'number' ? ' inputmode="decimal" min="0"' : '') + attrs + ' value="' + esc(v) + '">';
     return '<div class="field"' + (opts.show ? ' data-when="' + opts.show + '"' : '') + '><label for="' + id + '">' + esc(label) + '</label>' + el + (opts.help ? '<p class="field__help">' + esc(opts.help) + '</p>' : '') + '</div>';
   }
@@ -164,11 +165,18 @@
   }
   form.addEventListener('input', function (e) {
     var p = e.target.getAttribute('data-path'); if (!p) return;
-    set(p, e.target.value); save(); applyWhen();
+    if (e.target.hasAttribute('data-money')) {
+      // Keep plain digits in the saved answers; show Indian commas in the box.
+      var d = e.target.value.replace(/\D/g, '').slice(0, 9);
+      e.target.value = money(d);
+      set(p, d);
+    } else set(p, e.target.value);
+    save(); applyWhen();
   });
   form.addEventListener('change', function (e) {
     var p = e.target.getAttribute('data-path'); if (!p) return;
-    set(p, e.target.value); save();
+    if (!e.target.hasAttribute('data-money')) set(p, e.target.value);
+    save();
     if (/^lines\.\d+\.(type|item)$/.test(p)) { var y = window.scrollY; render(); window.scrollTo(0, y); } else applyWhen();
   });
   form.addEventListener('click', function (e) {

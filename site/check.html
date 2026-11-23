@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=15">
-  <link rel="stylesheet" href="css/kit.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=16">
+  <link rel="stylesheet" href="css/kit.css?v=3">
 </head>
 <body>
 
@@ -75,83 +75,94 @@
 
   <main id="main" class="band upload">
     <div class="wrap">
-      <div class="upload__head" id="check-head">
-        <h1>Free claim check</h1>
-        <p>Answer a few quick questions about your settlement or rejection letter. You see the result on screen straight away. No documents needed.</p>
+      <div class="qtop" id="check-head">
+        <button class="qback" type="button" id="qback" hidden><span aria-hidden="true">‹</span> Back</button>
+        <p class="qcount" id="qcount" aria-live="polite">Free claim check</p>
       </div>
+      <div class="qprog" aria-hidden="true"><span id="qbar"></span></div>
 
-      <form class="claim" id="check" novalidate>
-        <fieldset class="claim__part">
-          <legend>Your claim</legend>
+      <form class="claim qform" id="check" novalidate>
+        <section class="q" data-q="type" data-auto>
+          <h1 class="q__title" id="t-type">What happened to your claim?</h1>
+          <p class="q__help">Free, about two minutes. No documents needed.</p>
+          <div class="choice choice--big" role="radiogroup" aria-labelledby="t-type"><label class="choice__opt"><input type="radio" name="claim_type" value="short_paid"><span>Paid less than the bill</span></label><label class="choice__opt"><input type="radio" name="claim_type" value="rejected"><span>Rejected</span></label></div>
+        </section>
+
+        <section class="q" data-q="insurer" hidden>
+          <h2 class="q__title"><label for="insurer">Which insurer?</label></h2>
           <div class="field">
-            <span class="field__label" id="q-type">What happened to the claim?</span>
-            <div class="choice" role="radiogroup" aria-labelledby="q-type"><label class="choice__opt"><input type="radio" name="claim_type" value="short_paid"><span>Paid less than the bill</span></label><label class="choice__opt"><input type="radio" name="claim_type" value="rejected"><span>Rejected</span></label></div>
-          </div>
-          <div class="field">
-            <label for="insurer">Insurer</label>
-            <input id="insurer" name="insurer" type="text" list="insurers" maxlength="80" autocomplete="off" required>
+            <input id="insurer" name="insurer" type="text" list="insurers" maxlength="80" autocomplete="off" placeholder="Type or pick below" enterkeyhint="next">
             <datalist id="insurers"><option value="Star Health"></option><option value="Niva Bupa"></option><option value="Care Health"></option><option value="HDFC ERGO"></option><option value="ICICI Lombard"></option><option value="Bajaj General"></option><option value="Aditya Birla Health"></option><option value="ManipalCigna"></option><option value="Tata AIG"></option><option value="SBI General"></option><option value="New India Assurance"></option><option value="United India Insurance"></option><option value="Oriental Insurance"></option><option value="National Insurance"></option><option value="Go Digit"></option><option value="Acko"></option><option value="Reliance General"></option><option value="Galaxy Health"></option><option value="Narayana Health Insurance"></option></datalist>
           </div>
-          <div class="field">
-            <span class="field__label" id="q-cashless">How was it claimed?</span>
-            <div class="choice" role="radiogroup" aria-labelledby="q-cashless"><label class="choice__opt"><input type="radio" name="cashless" value="yes"><span>Cashless at the hospital</span></label><label class="choice__opt"><input type="radio" name="cashless" value="no"><span>I paid and claimed it back</span></label></div>
-          </div>
-          <div class="grid2">
-            <div class="field">
-              <label for="bill">Hospital bill total</label>
-              <div class="field__rupee"><span aria-hidden="true">₹</span><input id="bill" name="bill" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 185000"></div>
-            </div>
-            <div class="field" data-for="short_paid" hidden>
-              <label for="paid">Amount the insurer paid</label>
-              <div class="field__rupee"><span aria-hidden="true">₹</span><input id="paid" name="paid" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 140000"></div>
-            </div>
-          </div>
-        </fieldset>
+          <div class="qchips"><button type="button" class="qchip" data-fill="Star Health">Star Health</button><button type="button" class="qchip" data-fill="Niva Bupa">Niva Bupa</button><button type="button" class="qchip" data-fill="Care Health">Care Health</button><button type="button" class="qchip" data-fill="HDFC ERGO">HDFC ERGO</button><button type="button" class="qchip" data-fill="ICICI Lombard">ICICI Lombard</button><button type="button" class="qchip" data-fill="Bajaj General">Bajaj General</button></div>
+          <button class="btn q__next" type="button">Next</button>
+        </section>
 
-        <fieldset class="claim__part" data-for="short_paid" hidden>
-          <legend>What does the letter cut?</legend>
-          <p class="claim__note">Tick everything you see on the settlement letter.</p>
+        <section class="q" data-q="cashless" data-auto hidden>
+          <h2 class="q__title" id="t-cashless">How was it claimed?</h2>
+          <div class="choice choice--big" role="radiogroup" aria-labelledby="t-cashless"><label class="choice__opt"><input type="radio" name="cashless" value="yes"><span>Cashless at the hospital</span></label><label class="choice__opt"><input type="radio" name="cashless" value="no"><span>I paid and claimed it back</span></label></div>
+        </section>
+
+        <section class="q" data-q="amounts" hidden>
+          <h2 class="q__title">The amounts</h2>
+          <div class="field">
+            <label for="bill">Hospital bill total</label>
+            <div class="field__rupee"><span aria-hidden="true">₹</span><input id="bill" name="bill" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 1,85,000" data-money enterkeyhint="next"></div>
+          </div>
+          <div class="field" data-for="short_paid">
+            <label for="paid">Amount the insurer paid</label>
+            <div class="field__rupee"><span aria-hidden="true">₹</span><input id="paid" name="paid" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 1,40,000" data-money enterkeyhint="next"></div>
+          </div>
+          <p class="qcut" id="qcut" hidden></p>
+          <button class="btn q__next" type="button">Next</button>
+        </section>
+
+        <section class="q" data-q="items" hidden>
+          <h2 class="q__title">What does the letter cut?</h2>
+          <p class="q__help">Tick everything you see on the settlement letter.</p>
           <div class="choice"><label class="choice__opt"><input type="checkbox" name="items" value="room_rent"><span>Room rent limit / proportionate deduction</span></label><label class="choice__opt"><input type="checkbox" name="items" value="non_payable"><span>Non-payable items or consumables</span></label><label class="choice__opt"><input type="checkbox" name="items" value="reasonable_customary"><span>“Reasonable and customary” cut</span></label><label class="choice__opt"><input type="checkbox" name="items" value="copay"><span>Co-payment</span></label><label class="choice__opt"><input type="checkbox" name="items" value="deductible"><span>Deductible</span></label><label class="choice__opt"><input type="checkbox" name="items" value="sub_limit"><span>Sub-limit on the treatment</span></label><label class="choice__opt"><input type="checkbox" name="items" value="other"><span>Something else / not sure</span></label></div>
-          <div class="field" data-show="room_limit" hidden>
+          <div class="field q__more" data-show="room_limit" hidden>
             <span class="field__label" id="q-room_limit">Does your policy have a room-rent limit?</span>
             <div class="choice choice--3" role="radiogroup" aria-labelledby="q-room_limit"><label class="choice__opt"><input type="radio" name="room_limit" value="yes"><span>Yes</span></label><label class="choice__opt"><input type="radio" name="room_limit" value="no"><span>No</span></label><label class="choice__opt"><input type="radio" name="room_limit" value="unsure"><span>Not sure</span></label></div>
           </div>
-          <div class="field" data-show="addon" hidden>
+          <div class="field q__more" data-show="addon" hidden>
             <span class="field__label" id="q-addon">Does your policy have a consumables or “non-payable items” add-on?</span>
             <div class="choice choice--3" role="radiogroup" aria-labelledby="q-addon"><label class="choice__opt"><input type="radio" name="addon" value="yes"><span>Yes</span></label><label class="choice__opt"><input type="radio" name="addon" value="no"><span>No</span></label><label class="choice__opt"><input type="radio" name="addon" value="unsure"><span>Not sure</span></label></div>
           </div>
-        </fieldset>
+          <button class="btn q__next" type="button">Next</button>
+        </section>
 
-        <fieldset class="claim__part" data-for="rejected" hidden>
-          <legend>Why was it rejected?</legend>
-          <div class="choice"><label class="choice__opt"><input type="radio" name="reason" value="waiting_ped"><span>Pre-existing disease or waiting period</span></label><label class="choice__opt"><input type="radio" name="reason" value="waiting_initial"><span>Within the first 30 days of the policy</span></label><label class="choice__opt"><input type="radio" name="reason" value="non_disclosure"><span>Non-disclosure when you bought the policy</span></label><label class="choice__opt"><input type="radio" name="reason" value="not_justified"><span>Hospitalisation not needed / could be OPD</span></label><label class="choice__opt"><input type="radio" name="reason" value="exclusion"><span>A policy exclusion</span></label><label class="choice__opt"><input type="radio" name="reason" value="documents"><span>Missing documents or late intimation</span></label><label class="choice__opt"><input type="radio" name="reason" value="other"><span>Something else</span></label></div>
-          <div class="field" data-show="accident" hidden>
+        <section class="q" data-q="reason" data-auto hidden>
+          <h2 class="q__title" id="t-reason">Why was it rejected?</h2>
+          <div class="choice" role="radiogroup" aria-labelledby="t-reason"><label class="choice__opt"><input type="radio" name="reason" value="waiting_ped"><span>Pre-existing disease or waiting period</span></label><label class="choice__opt"><input type="radio" name="reason" value="waiting_initial"><span>Within the first 30 days of the policy</span></label><label class="choice__opt"><input type="radio" name="reason" value="non_disclosure"><span>Non-disclosure when you bought the policy</span></label><label class="choice__opt"><input type="radio" name="reason" value="not_justified"><span>Hospitalisation not needed / could be OPD</span></label><label class="choice__opt"><input type="radio" name="reason" value="exclusion"><span>A policy exclusion</span></label><label class="choice__opt"><input type="radio" name="reason" value="documents"><span>Missing documents or late intimation</span></label><label class="choice__opt"><input type="radio" name="reason" value="other"><span>Something else</span></label></div>
+          <div class="field q__more" data-show="accident" hidden>
             <span class="field__label" id="q-accident">Was the treatment because of an accident?</span>
             <div class="choice choice--3" role="radiogroup" aria-labelledby="q-accident"><label class="choice__opt"><input type="radio" name="accident" value="yes"><span>Yes</span></label><label class="choice__opt"><input type="radio" name="accident" value="no"><span>No, an illness</span></label><label class="choice__opt"><input type="radio" name="accident" value="unsure"><span>Not sure</span></label></div>
           </div>
-        </fieldset>
+          <button class="btn q__next" type="button" hidden>Next</button>
+        </section>
 
-        <fieldset class="claim__part" data-for="any" hidden>
-          <legend>Two more questions</legend>
-          <div class="field" data-show="clause_named">
-            <span class="field__label" id="q-clause_named">Does the letter name a policy clause for each cut or for the rejection?</span>
-            <div class="choice choice--3" role="radiogroup" aria-labelledby="q-clause_named"><label class="choice__opt"><input type="radio" name="clause_named" value="yes"><span>Yes</span></label><label class="choice__opt"><input type="radio" name="clause_named" value="no"><span>No</span></label><label class="choice__opt"><input type="radio" name="clause_named" value="unsure"><span>Not sure</span></label></div>
-          </div>
-          <div class="field">
-            <span class="field__label" id="q-cover">How long have you been insured without a break? (Count renewals and porting.)</span>
-            <div class="choice"><label class="choice__opt"><input type="radio" name="cover" value="lt1"><span>Less than 1 year</span></label><label class="choice__opt"><input type="radio" name="cover" value="1to3"><span>1 to 3 years</span></label><label class="choice__opt"><input type="radio" name="cover" value="3to5"><span>3 to 5 years</span></label><label class="choice__opt"><input type="radio" name="cover" value="5plus"><span>More than 5 years</span></label></div>
-          </div>
-        </fieldset>
+        <section class="q" data-q="clause" data-auto hidden>
+          <h2 class="q__title" id="t-clause">Does the letter name a policy clause for each cut or for the rejection?</h2>
+          <div class="choice choice--big" role="radiogroup" aria-labelledby="t-clause"><label class="choice__opt"><input type="radio" name="clause_named" value="yes"><span>Yes</span></label><label class="choice__opt"><input type="radio" name="clause_named" value="no"><span>No</span></label><label class="choice__opt"><input type="radio" name="clause_named" value="unsure"><span>Not sure</span></label></div>
+        </section>
 
-        <fieldset class="claim__part" data-for="any" hidden>
-          <legend>Where should we keep your result?</legend>
+        <section class="q" data-q="cover" data-auto hidden>
+          <h2 class="q__title" id="t-cover">How long have you been insured without a break?</h2>
+          <p class="q__help">Count renewals and porting from another insurer.</p>
+          <div class="choice choice--big" role="radiogroup" aria-labelledby="t-cover"><label class="choice__opt"><input type="radio" name="cover" value="lt1"><span>Less than 1 year</span></label><label class="choice__opt"><input type="radio" name="cover" value="1to3"><span>1 to 3 years</span></label><label class="choice__opt"><input type="radio" name="cover" value="3to5"><span>3 to 5 years</span></label><label class="choice__opt"><input type="radio" name="cover" value="5plus"><span>More than 5 years</span></label></div>
+        </section>
+
+        <section class="q" data-q="contact" hidden>
+          <h2 class="q__title">Last step: where should we keep your result?</h2>
           <div class="field">
             <label for="name">Your name</label>
-            <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="80" enterkeyhint="next">
           </div>
           <div class="field">
             <label for="whatsapp">WhatsApp number</label>
-            <div class="field__phone"><span aria-hidden="true">+91</span><input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile number" required></div>
+            <div class="field__phone"><span aria-hidden="true">+91</span><input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile number" enterkeyhint="done"></div>
+            <p class="field__ok" id="wa-ok" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tick"/></svg>Looks good</p>
             <p class="field__help">Only to help you if you message us. We don't send marketing.</p>
           </div>
           <div class="notice">
@@ -159,14 +170,12 @@
           </div>
           <label class="check"><input type="checkbox" name="consent" required><span>I agree to HonestClaim using my answers and contact details as described above.</span></label>
           <label class="check"><input type="checkbox" name="owner" required><span>I am 18 or older, and I am the policyholder or have their permission.</span></label>
-        </fieldset>
-
-        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <p class="claim__error" id="check-error" role="alert" hidden></p>
-        <div class="claim__send" data-for="any" hidden>
+          <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <button class="btn" type="submit" id="check-send">See my result</button>
-        </div>
-        <p class="claim__small">This is general information based on your answers, not legal advice. By continuing, you agree to our <a href="/terms">terms of service</a>.</p>
+          <p class="claim__small">General information based on your answers, not legal advice. By continuing, you agree to our <a href="/terms">terms of service</a>.</p>
+        </section>
+
+        <p class="claim__error" id="check-error" role="alert" hidden></p>
       </form>
 
       <section class="result" id="result" hidden tabindex="-1" aria-live="polite"></section>
@@ -196,7 +205,7 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=15" defer></script>
-  <script src="js/check.js?v=1" defer></script>
+  <script src="js/main.js?v=16" defer></script>
+  <script src="js/check.js?v=2" defer></script>
 </body>
 </html>

@@ -776,3 +776,31 @@ svg { display: block; }
   /* No floating health items behind the sections on phones. */
   .props { display: none; }
 }
+
+/* ---------- Trust badges (hero) ---------- */
+.trust { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem .9rem; }
+.trust li { display: inline-flex; align-items: center; gap: .35rem; font-size: .9375rem; font-weight: 600; color: var(--ink); }
+.trust svg { width: 1rem; height: 1rem; flex: none; color: #128A5A; }
+[data-theme-mode="dark"] .trust svg { color: var(--mark); }
+
+/* ---------- Sticky "Free check" bar (phones only) ---------- */
+.dock { display: none; }
+@media (max-width: 43.99rem) {
+  .trust { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .75rem; margin-top: .6rem; }
+  .trust li { font-size: .8125rem; line-height: 1.25; align-items: flex-start; }
+  .trust svg { width: .9rem; height: .9rem; margin-top: .1rem; }
+  .dock {
+    display: flex; gap: .6rem; align-items: center;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: .6rem .75rem calc(.6rem + env(safe-area-inset-bottom));
+    background: var(--bg); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(0, 0, 0, .12);
+    transform: translateY(110%); transition: transform .25s ease;
+  }
+  .dock.is-on { transform: none; }
+  .dock__go { flex: 1; justify-content: center; min-height: 3rem; }
+  .dock__go span { font-weight: 500; opacity: .75; margin-left: .25rem; }
+  .dock__wa { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #128A5A; color: #FFFFFF; }
+  .dock__wa svg { width: 1.5rem; height: 1.5rem; }
+  body.has-dock .foot { padding-bottom: 5.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .dock { transition: none; } }
