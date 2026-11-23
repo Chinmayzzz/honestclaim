@@ -769,4 +769,7 @@ svg { display: block; }
   .receipt__part .ticks { display: none; }
   .receipt__price { margin: 0; font-size: 1.75rem; white-space: nowrap; }
   .receipt__price span { display: none; }
+
+  /* Last section: the list of papers and the buttons only, no paper stack. */
+  .stack-scene { display: none; }
 }
