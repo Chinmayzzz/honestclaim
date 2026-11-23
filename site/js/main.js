@@ -44,6 +44,22 @@
   show(current());
 })();
 
+// ---------- A soft glow that follows the cursor ----------
+// Only for a mouse or trackpad; nothing on touch screens or when motion is reduced.
+(function () {
+  'use strict';
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var g = document.createElement('div'); g.className = 'glow'; g.setAttribute('aria-hidden', 'true');
+  document.body.insertBefore(g, document.body.firstChild);
+  var x = 0, y = 0, queued = false;
+  window.addEventListener('pointermove', function (e) {
+    x = e.clientX; y = e.clientY;
+    if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; g.style.setProperty('--gx', x + 'px'); g.style.setProperty('--gy', y + 'px'); g.classList.add('is-on'); }); }
+  }, { passive: true });
+  document.addEventListener('pointerleave', function () { g.classList.remove('is-on'); });
+})();
+
 // ---------- Steps: pop up when the section scrolls into view ----------
 (function () {
   'use strict';

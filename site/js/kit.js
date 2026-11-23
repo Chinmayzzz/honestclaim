@@ -225,7 +225,7 @@
     intro.textContent = steps[step].lead;
     form.innerHTML = steps[step].html() +
       '<div class="qfoot kit__bar">' + (step > 0 ? '<button class="qback" type="button" data-go="-1"><span aria-hidden="true">‹</span> ' + esc(steps[step - 1].title) + '</button>' : '<span></span>') +
-      (step < steps.length - 1 ? '<button class="btn" type="button" data-go="1">Continue ' + ARROW + '</button>' : '<button class="btn" type="submit" id="make">Review &amp; generate report ' + ARROW + '</button>') + '</div>';
+      (step < steps.length - 1 ? '<button class="btn" type="button" data-go="1">Continue ' + ARROW + '</button>' : '<button class="btn" type="submit" id="make"><span class="m-hide">Review &amp; generate report</span><span class="m-only">Generate report</span> ' + ARROW + '</button>') + '</div>';
     layout.hidden = false; report.hidden = true; if (loading) loading.hidden = true;
     setStepper(3);
     applyWhen();
@@ -262,9 +262,9 @@
   });
   form.addEventListener('submit', function (e) {
     e.preventDefault(); errBox.hidden = true;
-    var btn = document.getElementById('make'); btn.disabled = true; btn.textContent = 'Checking every line…';
+    var btn = document.getElementById('make'); btn.disabled = true; btn.textContent = 'Checking…';
     post({ action: 'generate', t: t, inputs: S }).then(function (d) { K.result = d.result; showReport(d.result); })
-      .catch(function (err) { fail(err.message); }).then(function () { btn.disabled = false; btn.innerHTML = 'Review &amp; generate report ' + ARROW; });
+      .catch(function (err) { fail(err.message); }).then(function () { btn.disabled = false; btn.innerHTML = '<span class="m-hide">Review &amp; generate report</span><span class="m-only">Generate report</span> ' + ARROW; });
   });
 
   // ---------- printed report (PDF): its own layout, shown only when printing ----------

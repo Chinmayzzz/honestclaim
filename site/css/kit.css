@@ -694,3 +694,8 @@ textarea.lpaper { display: block; width: 100%; min-height: 40rem; resize: vertic
   .dl__art { height: 8.5rem; }
 }
 .co { padding-top: .5rem; }
+.mdoc { min-width: 0; overflow: hidden; }
+.mdoc:not(.mdoc--steps) > span em { flex: 1; min-width: 0; }
+.mdoc .vchip { flex: none; }
+.deliv > *, .co > * { min-width: 0; }
+.mdoc > * { min-width: 0; }

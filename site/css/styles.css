@@ -688,3 +688,23 @@ html { scroll-behavior: smooth; }
   .dock { transition: none; }
   .reveal { transition: none; }
 }
+
+/* ---------- Heartbeat lines between sections ---------- */
+.pulse { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--gutter); height: 2.5rem; }
+.pulse svg { width: 100%; height: 100%; overflow: visible; }
+.pulse path { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pulse__base { stroke: var(--line-2); }
+.pulse__blip { stroke: var(--violet); stroke-width: 2.2; stroke-dasharray: 160 2400; stroke-dashoffset: 160; animation: blip 3.4s linear infinite; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--violet) 55%, transparent)); }
+.pulse:nth-of-type(2n) .pulse__blip { animation-delay: -1.7s; }
+@keyframes blip { from { stroke-dashoffset: 160; } to { stroke-dashoffset: -2400; } }
+@media (max-width: 43.99rem) { .pulse { height: 1.75rem; } }
+@media (prefers-reduced-motion: reduce) { .pulse__blip { animation-duration: 7s; } }
+
+/* ---------- A soft glow that follows the cursor (mouse and trackpad only) ---------- */
+.glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(22rem circle at var(--gx, 50%) var(--gy, 30%), rgba(86, 65, 229, .075), rgba(255, 224, 102, .05) 40%, transparent 70%); }
+[data-theme-mode="dark"] .glow { background: radial-gradient(22rem circle at var(--gx, 50%) var(--gy, 30%), rgba(124, 107, 255, .13), rgba(255, 224, 102, .035) 45%, transparent 70%); }
+.glow.is-on { opacity: 1; }
+main, .top, .foot, .proof, .dock { position: relative; z-index: 1; }
+.top { z-index: 20; } .dock { z-index: 40; }
+@media print { .glow { display: none; } }
