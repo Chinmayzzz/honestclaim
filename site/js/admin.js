@@ -511,3 +511,23 @@
   if (session) refresh(); else signedOut();
   setInterval(function () { if (!$('dash').hidden && !panel.open) { kpis(); rows(); } }, 60000);
 })();
+
+// ---------- Phones: each table row reads as a card, labelled from its column headers ----------
+(function () {
+  'use strict';
+  function label(tbody) {
+    var heads = tbody.closest('table').querySelectorAll('thead th');
+    Array.prototype.forEach.call(tbody.rows, function (tr) {
+      Array.prototype.forEach.call(tr.cells, function (td, i) {
+        var h = heads[i] && heads[i].textContent.trim();
+        if (h && !td.hasAttribute('data-label')) td.setAttribute('data-label', h);
+        var t = td.textContent.trim();
+        td.toggleAttribute('data-empty', !td.children.length && (t === '' || t === '—' || t === '–'));
+      });
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('table.cases tbody'), function (tb) {
+    label(tb);
+    new MutationObserver(function () { label(tb); }).observe(tb, { childList: true });
+  });
+})();
