@@ -248,10 +248,12 @@ svg { display: block; }
 @media (min-width: 60rem) { .hero__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 3.5rem; } }
 
 /* Product preview: bill vs settlement, the amount cut, one verdict */
-.preview { position: relative; padding-bottom: 5.5rem; }
-@media (min-width: 60rem) { .preview { padding-bottom: 8.5rem; } .pverdict { right: -1.25rem; } }
-@media (min-width: 44rem) and (max-width: 75.99rem) { .pcut { left: 0; width: 41%; } .pverdict { width: 54%; right: 0; } .pcut .tri__key { display: none; } }
-.pbill { padding: 1.25rem 1.25rem .75rem; }
+/* The two small cards sit in a row under the table and overlap only the empty space below "Total". */
+.preview { position: relative; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: .9rem; align-items: start; }
+.preview > .pbill { grid-column: 1 / -1; }
+.pbill { padding: 1.25rem 1.25rem 2.75rem; }
+.pbill .opt-sum { display: none; }
+@media (min-width: 44rem) and (max-width: 75.99rem) { .pcut .tri__key { display: none; } }
 .pbill__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding-bottom: .9rem; }
 .pbill__head b { display: block; font-size: .9375rem; }
 .pbill__head small { font-size: .75rem; color: var(--faint); }
@@ -264,7 +266,7 @@ svg { display: block; }
 .pbill tr.is-hl td:first-child { box-shadow: inset 3px 0 0 var(--amber-dot); }
 .pbill tfoot td { border-bottom: 0; font-weight: 700; }
 .pcut {
-  position: absolute; left: 4%; bottom: 0; width: min(15rem, 46%);
+  position: relative; margin: -2rem 0 0 1rem; align-self: start;
   padding: 1rem 1.1rem; border-radius: var(--r); background: var(--deep); color: var(--deep-fg); box-shadow: var(--shadow-lg);
 }
 .pcut small { font-size: .75rem; color: var(--deep-soft); }
@@ -279,7 +281,7 @@ svg { display: block; }
 .tri i:nth-child(3) { flex: 47.6; background: var(--green-dot); }
 .tri__key { display: flex; justify-content: space-between; margin-top: .35rem; font-size: .6875rem; color: var(--faint); }
 .pverdict {
-  position: absolute; right: 0; bottom: .25rem; width: min(17.5rem, 54%);
+  position: relative; margin: -2rem 1rem 0 0; align-self: start;
   padding: .9rem 1rem; display: grid; gap: .45rem; font-size: .8125rem;
 }
 .pverdict__top { display: flex; justify-content: space-between; align-items: center; }
@@ -569,13 +571,13 @@ svg { display: block; }
   .trust { margin-top: .9rem; grid-template-columns: 1fr 1fr; gap: .45rem .75rem; }
   .trust li { font-size: .8125rem; line-height: 1.3; align-items: flex-start; }
   .trust svg { width: .95rem; height: .95rem; margin-top: .1rem; }
-  .preview { padding-bottom: 4.25rem; }
-  .pbill { padding: .9rem .9rem .5rem; }
+  .preview { grid-template-columns: 1fr; gap: 0; }
+  .pbill { padding: .9rem .9rem 2.25rem; }
   .pbill table { font-size: .75rem; }
   .pbill th, .pbill td { padding: .4rem .45rem; }
   .pbill .opt-row { display: none; }
-  .preview { padding-bottom: 3.25rem; }
-  .pcut { left: auto; right: .75rem; width: 11.5rem; padding: .7rem .85rem; }
+  .pbill .opt-sum { display: table-row; }
+  .pcut { justify-self: end; margin: -1.75rem .75rem 0 0; width: 11.5rem; padding: .7rem .85rem; }
   .pcut b { font-size: 1.35rem; }
   .pcut .tri__key { display: none; }
   .pverdict { display: none; }
