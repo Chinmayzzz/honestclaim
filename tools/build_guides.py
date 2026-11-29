@@ -24,7 +24,7 @@ def absolute(s):
     return re.sub(r"\?v=5\d\b", "?v=" + V, s)
 head_common, pre_main, post_main = absolute(head_common), absolute(pre_main), absolute(post_main)
 # Mark "Guides" as the current section in the header menu (footer links stay as they are).
-pre_main = pre_main.replace('href="/guides">', 'href="/guides" aria-current="page">')
+pre_main = pre_main.replace('href="/guides/">', 'href="/guides/" aria-current="page">')
 
 VERDICT = {"challengeable": ("amber", "Often challengeable"), "depends": ("lav", "Depends on your papers"), "valid": ("green", "Usually valid")}
 ARROW = '<svg class="arr" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>'
@@ -99,7 +99,7 @@ def build_guide(g):
     srcs = g["sources"]
     used = set(int(n) for _, b in g["sections"] for n in re.findall(r"\[\[(\d+)\]\]", b))
     assert used == set(range(1, len(srcs) + 1)), f"{g['slug']}: sources used {sorted(used)} vs {len(srcs)} listed"
-    nav, bc = crumbs([("Home", "/"), ("Guides", "/guides"), (g["short"], path)])
+    nav, bc = crumbs([("Home", "/"), ("Guides", "/guides/"), (g["short"], path)])
     toc = "".join(f'<li><a href="#s{i+1}">{html.escape(h)}</a></li>' for i, (h, _) in enumerate(g["sections"]))
     secs = "".join(f'\n        <section id="s{i+1}"><h2>{html.escape(h)}</h2>{refs(b.strip(), len(srcs))}</section>' for i, (h, b) in enumerate(g["sections"]))
     verdict = ""
@@ -135,7 +135,7 @@ def build_guide(g):
     return path, page(g["title"] + ": HonestClaim", g["desc"], path, body, schema)
 
 def build_index():
-    path = "/guides"
+    path = "/guides/"
     nav, bc = crumbs([("Home", "/"), ("Guides", path)])
     cards = "".join(f'<li><a class="card grel" href="/guides/{g["slug"]}"><b>{html.escape(g["h1"])}</b><span>{html.escape(g["desc"])}</span></a></li>' for g in GUIDES)
     body = f"""      {nav}
@@ -156,7 +156,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     pages = [build_guide(g) for g in GUIDES] + [build_index()]
     for path, text in pages:
-        name = "index.html" if path == "/guides" else path.split("/")[-1] + ".html"
+        name = "index.html" if path == "/guides/" else path.split("/")[-1] + ".html"
         open(os.path.join(out, name), "w", encoding="utf-8").write(text)
         print("wrote", path)
 

@@ -28,3 +28,4 @@ uploads/
 
 # The public sample report (fictional case) is the one PDF we publish.
 !site/assets/sample-report.pdf
+__pycache__/
