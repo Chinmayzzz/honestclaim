@@ -74,52 +74,52 @@ export function runCheck(a: Answers) {
       case "room_rent":
         pts.push(a.room_limit === "no"
           ? point(k, "challengeable", "If your policy has no room-rent limit, a room-rent or proportionate cut should not be there at all.")
-          : point(k, "depends", "The extra room rent above your limit is usually valid. But the proportionate cut must not touch medicines, consumables, implants, tests or ICU charges, and insurers often get this wrong."));
+          : point(k, "depends", "The extra room rent above your limit is usually valid. But IRDAI’s 2020 norms bar any proportionate cut on pharmacy, consumables, implants, medical devices, diagnostics and ICU charges."));
         break;
       case "non_payable":
         pts.push(a.addon === "yes"
           ? point(k, "challengeable", "With a consumables or non-payable add-on, these items should be paid as the add-on says.")
-          : point(k, "depends", "Many items like food and toiletries are fairly excluded. But medicines, surgical items used in treatment, and some listed items (sterile gloves, ECG electrodes, nebuliser kits) should be paid."));
+          : point(k, "depends", "Food, toiletries and similar optional items are usually fairly excluded. But IRDAI’s 2019 list marks some items payable (sterilized gloves, ECG electrodes in OT/ICU, a nebulisation kit used in the stay), and medicines and implants are not on its non-payable lists."));
         break;
       case "reasonable_customary":
-        pts.push(point(k, "challengeable", "The insurer must show what it compared your charges with. Commissions have ordered refunds where it gave no basis."));
+        pts.push(point(k, "challengeable", "IRDAI’s standard definition compares the hospital’s charges with prevailing charges in the same area for similar services. Ask the insurer to show that comparison; if it can’t, the cut is open to challenge."));
         break;
       case "copay":
-        pts.push(point(k, "valid", "Usually valid if your policy has a co-pay. Check it was applied after other deductions, not on the full bill."));
+        pts.push(point(k, "valid", "Usually valid if your policy schedule has a co-pay. Check the percentage and how your policy says it is applied."));
         break;
       case "deductible":
         pts.push(point(k, "valid", "Usually valid if the deductible is in your policy schedule and taken only once."));
         break;
       case "sub_limit":
-        pts.push(point(k, "depends", "A cap must be written in your policy for that treatment by name. If it isn't, the cut can be challenged."));
+        pts.push(point(k, "depends", "A sub-limit applies only if your policy schedule or wording sets it for that treatment. If it doesn’t, ask for the clause."));
         break;
       case "waiting_ped":
         pts.push(over3
-          ? point(k, "challengeable", "Waiting periods for pre-existing and listed diseases can be at most 36 months of continuous cover (rules from April 2024). Older policy years may say 48.")
-          : point(k, "depends", "The insurer must show the condition was diagnosed or treated in the 36 months before cover started. A vague “known case of” note is weak evidence."));
+          ? point(k, "challengeable", "IRDAI says the maximum waiting period under a health policy shall not be more than 36 months, and waiting time carries over on renewal and porting. Older policy years may say 48.")
+          : point(k, "depends", "Under IRDAI’s standard definition, a pre-existing disease is one diagnosed, or treated or advised on, within 48 months before the policy started. Ask the insurer for the dated record it relies on."));
         break;
       case "waiting_initial":
         pts.push(a.accident === "yes"
-          ? point(k, "challengeable", "The first-30-days rule does not apply to accidents.")
+          ? point(k, "challengeable", "IRDAI’s standard 30-day exclusion does not apply to claims arising from an accident.")
           : a.cover && a.cover !== "lt1"
-            ? point(k, "challengeable", "The 30-day wait applies only at the very start of your first policy, not after renewals.")
+            ? point(k, "challengeable", "IRDAI’s standard 30-day exclusion does not apply once you have had continuous cover for more than twelve months.")
             : point(k, "valid", "Usually valid for an illness in the first 30 days of a new policy."));
         break;
       case "non_disclosure":
         pts.push(longCover
-          ? point(k, "challengeable", "After 60 months of continuous cover, a claim cannot be refused for non-disclosure except for proven fraud.")
-          : point(k, "depends", "The insurer must prove the fact was known to you, was asked about, and matters to this claim."));
+          ? point(k, "challengeable", "After sixty continuous months of cover, IRDAI says no claim can be contested for non-disclosure or misrepresentation, except for established fraud.")
+          : point(k, "depends", "If you disclosed the condition and the policy was issued after a medical assessment, the Supreme Court (2021) held the insurer cannot reject the claim on that ground."));
         break;
       case "not_justified":
-        pts.push(point(k, "challengeable", "Your treating doctor decides if admission was needed. The insurer needs a contrary specialist opinion to override it."));
+        pts.push(point(k, "challengeable", "IRDAI’s standard definitions allow stays under 24 hours for listed day-care procedures, and only admissions primarily for tests are excluded. Your doctor’s written advice is your main evidence; ask which clause and opinion the insurer relied on."));
         break;
       case "exclusion":
-        pts.push(point(k, "depends", "Exclusions are read narrowly, and some exclusions are not allowed at all under IRDAI rules."));
+        pts.push(point(k, "depends", "IRDAI’s 2019 exclusion guidelines list exclusions that are not allowed in health policies and set standard wording for others. Check the clause against them."));
         break;
       case "documents":
         pts.push(a.cashless === true
-          ? point(k, "challengeable", "For cashless claims, the insurer or TPA must collect the documents from the hospital.")
-          : point(k, "depends", "A genuine claim should not fail on a technical delay alone, especially if the insurer never asked for a specific document in writing."));
+          ? point(k, "challengeable", "IRDAI’s 2024 Master Circular says insurers and TPAs shall collect the required documents from the hospital; the policyholder is not required to submit them.")
+          : point(k, "depends", "IRDAI’s 2024 Master Circular says insurers and TPAs shall collect the required documents from the hospital. Ask which document is missing and why it wasn’t collected."));
         break;
       default:
         pts.push(point("other", "depends", "We need the exact wording from your letter to say more. The kit walks you through it, or ask us on WhatsApp."));
@@ -127,7 +127,7 @@ export function runCheck(a: Answers) {
   }
   if (a.clause_named === "no") {
     pts.push({ key: "no_clause", title: "No policy clause named", verdict: "challengeable",
-      why: "IRDAI rules require the insurer to name the exact policy clause for every deduction or rejection." });
+      why: "IRDAI’s 2024 Master Circular (clause 17(b)) says that when a claim is rejected or partly disallowed, the insurer must give full details with reference to the specific policy terms." });
   }
   const disputed = Math.max(0, (a.bill ?? 0) - (a.paid ?? 0));
   const counts = { challengeable: 0, depends: 0, valid: 0 };

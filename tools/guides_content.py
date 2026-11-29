@@ -93,7 +93,7 @@ GUIDES = [
 </ol>
 """),
 ("What to do next", """
-<p>Write to the insurer’s grievance officer, name the heads that were wrongly cut, and quote the 2020 IRDAI norms. Ask which policy clause the cut relies on: IRDAI says a claim denial must state its reasons while referring to the corresponding policy conditions.[[6]] See <a href="/guides/how-to-complain-health-insurance">how to complain</a>.</p>
+<p>Write to the insurer’s grievance officer, name the heads that were wrongly cut, and quote the 2020 IRDAI norms. Ask which policy clause the cut relies on: IRDAI’s 2024 Master Circular says that when a claim is rejected or partly disallowed, the insurer must give full details with reference to the specific policy terms.[[6]] See <a href="/guides/how-to-complain-health-insurance">how to complain</a>.</p>
 """),
 ],
 "sources": [
@@ -102,7 +102,7 @@ GUIDES = [
  S("pd2020", "Clause 5", "shall not recover any expenses towards proportionate deductions other than the defined …"),
  S("pd2020", "Clause 6 (hospitals that do not follow differential billing by room category)", "Insurers shall ensure that proportionate deductions are not applied in respect of the hospitals …"),
  S("pd2020", "Clause 7", "Insurers are not permitted to apply proportionate deduction for ‘ICU charges’"),
- S("regfaq", "Settlement of health insurance claims, point 5", "specifically stating the reasons for the denial or repudiation, while necessarily referring to the corresponding policy conditions"),
+ S("mc2024", "Settlement of Claims, clause 17(b)", "In case, the claim is repudiated or disallowed partially, details shall be conveyed to the claimant along with full details giving reference to the specific terms and conditions of the policy document."),
 ],
 "faq": [
 ("Is a room-rent cut always valid?", "The room-rent difference usually is, when your room was above the limit. A proportionate cut is only allowed on the associated medical expenses your policy defines, and IRDAI’s 2020 norms exclude pharmacy, consumables, implants, medical devices, diagnostics and ICU charges."),
@@ -123,9 +123,9 @@ GUIDES = [
 ("What the insurer means by “non-payable”", """
 <p>In 2019 IRDAI standardised the list of these items for health policies (Annexure I).[[1]] It has four lists:</p>
 <ul>
-<li><b>List I: optional items.</b> Not covered unless your policy offers cover for them, for example through a consumables add-on. Examples: food other than the patient’s diet, laundry, toiletries.[[1]]</li>
+<li><b>List I: optional items.</b> Not covered unless your policy offers cover for them, for example through a consumables add-on. Examples: food other than the patient’s diet, laundry, telephone charges.[[1]]</li>
 <li><b>List II: part of room charges.</b> Examples: gown, admission kit, housekeeping.[[2]]</li>
-<li><b>List III: part of procedure charges.</b> Examples: gauze, cotton, surgical drapes.[[3]]</li>
+<li><b>List III: part of procedure charges.</b> Examples: gauze, cotton, surgical tape.[[3]]</li>
 <li><b>List IV: part of the cost of treatment.</b> Examples: registration charges, urine bag.[[4]]</li>
 </ul>
 """),
@@ -141,7 +141,7 @@ GUIDES = [
 <li><b>Sugar-free tablets:</b> sugar-free variants of admissible medicines are not excluded</li>
 </ul>
 <p>IRDAI’s own list also says, for creams, powders and lotions, that toiletries are not payable but prescribed medical pharmaceuticals are.[[5]]</p>
-<p>The four lists name non-medical items. A cut on something that isn’t on them, such as a medicine or an implant used in your treatment, needs a different reason from your policy, so ask the insurer which clause it relied on.[[7]]</p>
+<p>The four lists name non-medical items. A cut on something that isn’t on them, such as a medicine or an implant used in your treatment, needs a different reason from your policy. IRDAI requires full details with reference to the specific policy terms when a claim is partly disallowed, so ask which clause it relied on.[[7]]</p>
 """),
 ("If your policy has a consumables add-on", """
 <p>Add-ons go by names like consumables cover or “non-payable items” cover. If you have one, List I items should be paid as the add-on says. Check the add-on page of your policy schedule.</p>
@@ -165,7 +165,7 @@ GUIDES = [
  S("np2019", "Annexure I, List IV", "Items specified in the list shall be considered as part of costs of treatment."),
  S("np2019", "Annexure I, List I, item 54", "CREAMS POWDERS LOTIONS (Toiletries are not payable, only prescribed medical pharmaceuticals payable)"),
  S("np_uii", "List I, items 53, 55, 56, 57", "Sterilized Gloves payable / unsterilized gloves not payable"),
- S("regfaq", "Settlement of health insurance claims, point 5", "specifically stating the reasons for the denial or repudiation, while necessarily referring to the corresponding policy conditions"),
+ S("mc2024", "Settlement of Claims, clause 17(b)", "In case, the claim is repudiated or disallowed partially, details shall be conveyed to the claimant along with full details giving reference to the specific terms and conditions of the policy document."),
  S("np2019", "Annexure I, paragraph 2", "shall not be billed to the policyholders by the hospitals"),
 ],
 "faq": [
@@ -188,7 +188,7 @@ GUIDES = [
 <p>The standard definition used in health policies: charges that are the standard charges for the specific provider and consistent with the prevailing charges in the geographical area for identical or similar services, taking into account the nature of the illness or injury.[[1]] Insurers use it mostly to cut surgeon, operation theatre and package charges.</p>
 """),
 ("What to ask the insurer for", """
-<p>The definition is a comparison: your hospital’s own standard charges, against prevailing charges in the same area for the same or similar treatment.[[1]] So the useful question is simple: <b>which hospitals and which rates did you compare with?</b> IRDAI also says a claim denial must state its reasons while referring to the corresponding policy conditions.[[2]]</p>
+<p>The definition is a comparison: your hospital’s own standard charges, against prevailing charges in the same area for the same or similar treatment.[[1]] So the useful question is simple: <b>which hospitals and which rates did you compare with?</b> IRDAI also requires that when a claim is partly disallowed, the insurer gives full details with reference to the specific policy terms.[[2]]</p>
 """),
 ("When the cut can hold", """
 <p>If the insurer produces a fair comparison, meaning same city, similar type of hospital and the same procedure, the cut may be valid. Then it comes down to whether that comparison really matches your treatment.</p>
@@ -207,7 +207,7 @@ GUIDES = [
 ],
 "sources": [
  S("std2020", "Standard definition: Reasonable and Customary Charges", "standard charges for the specific provider and consistent with the prevailing charges in the geographical area for identical or similar services"),
- S("regfaq", "Settlement of health insurance claims, point 5", "specifically stating the reasons for the denial or repudiation, while necessarily referring to the corresponding policy conditions"),
+ S("mc2024", "Settlement of Claims, clause 17(b)", "In case, the claim is repudiated or disallowed partially, details shall be conveyed to the claimant along with full details giving reference to the specific terms and conditions of the policy document."),
  S("cghs", "Rate list by procedure, city tier and ward type", ""),
 ],
 "faq": [
@@ -249,7 +249,7 @@ GUIDES = [
 """),
 ("How to check your rejection letter", """
 <ol>
-<li>Note the exact reason and clause. If no clause is named, ask for it: IRDAI says a denial must state reasons while referring to the policy conditions.[[9]]</li>
+<li>Note the exact reason and clause. If no clause is named, ask for it: IRDAI requires full details with reference to the specific policy terms.[[9]]</li>
 <li>Work out your continuous cover from your first policy start date, including porting.</li>
 <li>Check whether the treatment was because of an accident.</li>
 <li>Check what you disclosed in the proposal form, and whether there was a medical check-up before the policy was issued.</li>
@@ -265,7 +265,7 @@ GUIDES = [
  S("hfaq", "Portability", "to transfer the credits gained for, pre-existing diseases and specific waiting periods from one insurer to another insurer"),
  S("hfaq", "Moratorium period", "no policy and claim shall be contestable by the insurer on grounds of non-disclosure, misrepresentation, except on grounds of established fraud"),
  S("sc_nanda", "Judgment (Nagarathna J.)", "Once the policy has been issued after assessing the medical condition of the insured, the insurer cannot repudiate the claim by citing an existing medical condition which was disclosed"),
- S("regfaq", "Settlement of health insurance claims, point 5", "specifically stating the reasons for the denial or repudiation, while necessarily referring to the corresponding policy conditions"),
+ S("mc2024", "Settlement of Claims, clause 17(b)", "In case, the claim is repudiated or disallowed partially, details shall be conveyed to the claimant along with full details giving reference to the specific terms and conditions of the policy document."),
 ],
 "faq": [
 ("How long can the pre-existing disease waiting period be?", "IRDAI says the maximum waiting period under a health insurance policy shall not be more than 36 months. Older policy years may show 48 months; the wording in force when you were treated decides."),
@@ -291,7 +291,7 @@ GUIDES = [
 <p>The standard exclusion Code-Excl04 excludes admissions <b>primarily for diagnostics and evaluation</b>: you were admitted only for tests, with no active treatment. If that is what happened, the rejection may be valid.[[3]]</p>
 """),
 ("What makes your case stronger", """
-<p>Your treating doctor’s written advice is your main evidence. The insurer has to give its reasons and refer to the policy conditions it relied on, so you can see exactly what you are answering.[[4]]</p>
+<p>Your treating doctor’s written advice is your main evidence. The insurer has to give full details with reference to the specific policy terms it relied on, so you can see exactly what you are answering.[[4]]</p>
 <ul>
 <li>A short certificate from your treating doctor explaining why admission was needed (symptoms, risk, what couldn’t be done as an outpatient).</li>
 <li>The discharge summary, treatment chart and vitals record, showing the treatment given.</li>
@@ -306,7 +306,7 @@ GUIDES = [
  S("std2020", "Standard definition: Hospitalization", "admission in a Hospital for a minimum period of 24 consecutive ‘In-patient Care’ hours except for specified procedures/ treatments"),
  S("std2020", "Standard definition: Day Care Treatment", "undertaken under General or Local Anesthesia in a hospital/day care centre in less than 24 hrs because of technological advancement"),
  S("excl2019", "Chapter III, standard exclusion Code-Excl04 (Investigation & Evaluation)", "Expenses related to any admission primarily for diagnostics and evaluation purposes only are excluded"),
- S("regfaq", "Settlement of health insurance claims, point 5", "specifically stating the reasons for the denial or repudiation, while necessarily referring to the corresponding policy conditions"),
+ S("mc2024", "Settlement of Claims, clause 17(b)", "In case, the claim is repudiated or disallowed partially, details shall be conveyed to the claimant along with full details giving reference to the specific terms and conditions of the policy document."),
 ],
 "faq": [
 ("My stay was under 24 hours. Is the claim valid?", "It can be. IRDAI’s standard definition of hospitalisation allows shorter admission for specified procedures, and day-care procedures don’t need 24 hours."),
@@ -344,7 +344,8 @@ GUIDES = [
 """),
 ("Rules worth quoting", """
 <ul>
-<li>A claim denial must state its reasons while referring to the corresponding policy conditions.[[10]]</li>
+<li>No claim can be rejected without the approval of the insurer’s PMC or a three-member sub-group of it called the Claims Review Committee.[[13]]</li>
+<li>When a claim is rejected or partly disallowed, the insurer must give full details with reference to the specific policy terms.[[10]]</li>
 <li>For claims, insurers and TPAs must collect the required documents from the hospital; the policyholder is not required to submit them.[[11]]</li>
 <li>The standard claim-settlement clause printed in policy wordings says late payment carries interest at 2% above the bank rate, from the date of the last necessary document.[[12]]</li>
 </ul>
@@ -360,9 +361,10 @@ GUIDES = [
  S("hfaq", "Insurance Ombudsman awards", "Insurer is required to comply with the award of the Insurance Ombudsman within 30 days of receipt of award"),
  S("pib_jur", "District Commission jurisdiction", "District Commissions shall have jurisdiction to entertain complaints where value of the goods or services paid as consideration does not exceed 50 lakh rupees."),
  S("cpa69", "Section 69(1)", "shall not admit a complaint unless it is filed within two years from the date on which the cause of action has arisen"),
- S("regfaq", "Settlement of health insurance claims, point 5", "specifically stating the reasons for the denial or repudiation, while necessarily referring to the corresponding policy conditions"),
+ S("mc2024", "Settlement of Claims, clause 17(b)", "In case, the claim is repudiated or disallowed partially, details shall be conveyed to the claimant along with full details giving reference to the specific terms and conditions of the policy document."),
  S("mc2024", "Claims section", "Insurers and Third Party Administrators (TPAs) shall collect the required documents from the Hospitals. Policyholder shall not be required to submit the documents."),
  S("pi_uii", "Standard clause: Claim Settlement (provision for Penal Interest), H.2", "liable to pay interest … from the date of receipt of last necessary document to the date of payment of claim at a rate 2% above the bank rate"),
+ S("mc2024", "Settlement of Claims, clause 17(a)", "No claim shall be repudiated without the approval of PMC or a three-member sub-group of PMC called the Claims Review Committee (CRC)."),
 ],
 "faq": [
 ("How long does the insurer have to reply to a grievance?", "IRDAI says the insurer should resolve your complaint within two weeks (14 days). If it doesn’t, or you’re not satisfied, escalate through Bima Bharosa and then the Insurance Ombudsman."),
