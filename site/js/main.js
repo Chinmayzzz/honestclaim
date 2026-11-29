@@ -247,3 +247,16 @@
     }).catch(function () {});
   } catch (e) {}
 })();
+
+// Header menu on phones: close after choosing a link, on a tap outside, or with Escape.
+(function () {
+  var menu = document.querySelector('.tmenu');
+  if (!menu) return;
+  var summary = menu.querySelector('summary');
+  function close(focus) { if (!menu.open) return; menu.open = false; if (focus) summary.focus(); }
+  menu.addEventListener('toggle', function () { summary.setAttribute('aria-expanded', menu.open ? 'true' : 'false'); });
+  summary.setAttribute('aria-expanded', 'false');
+  menu.addEventListener('click', function (e) { if (e.target.closest('.tmenu__panel a')) close(false); });
+  document.addEventListener('click', function (e) { if (!menu.contains(e.target)) close(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(true); });
+})();

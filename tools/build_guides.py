@@ -11,7 +11,7 @@ from guides_content import GUIDES, UPDATED, UPDATED_TEXT  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "site")
 SITE = "https://honestclaim.in"
-V = "52"
+V = "53"
 
 about = open(os.path.join(ROOT, "about.html"), encoding="utf-8").read()
 head_end = about.index("</head>")
@@ -21,8 +21,10 @@ post_main = about[about.index("  </main>") + len("  </main>"):]
 head_common = about[about.index('  <meta name="theme-color"'):head_end]
 def absolute(s):
     s = re.sub(r'(href|src)="(css|js|assets)/', r'\1="/\2/', s)
-    return s.replace("?v=51", "?v=" + V).replace("?v=50", "?v=" + V)
+    return re.sub(r"\?v=5\d\b", "?v=" + V, s)
 head_common, pre_main, post_main = absolute(head_common), absolute(pre_main), absolute(post_main)
+# Mark "Guides" as the current section in the header menu (footer links stay as they are).
+pre_main = pre_main.replace('href="/guides">', 'href="/guides" aria-current="page">')
 
 VERDICT = {"challengeable": ("amber", "Often challengeable"), "depends": ("lav", "Depends on your papers"), "valid": ("green", "Usually valid")}
 ARROW = '<svg class="arr" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>'
