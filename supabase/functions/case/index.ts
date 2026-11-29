@@ -6,7 +6,7 @@
 //   POST {action: "check", ...}    free check: tap answers in, instant verdicts out; records
 //                                  the case (status "checked") and returns its reference and a
 //                                  secret the browser keeps to start payment for this case
-//   POST {action: "event", ...}    funnel event (check_start, checkout_open), counted like a visit
+//   POST {action: "event", ...}    funnel event (check_start, check_step, checkout_open), counted like a visit
 //   POST {action: "visit", ...}    count one visit: page, where the visitor came from,
 //                                  phone or computer. No IP, cookies or identifiers.
 //   POST {action: "purge"}         daily job: delete documents past their 29 days,
@@ -225,14 +225,17 @@ async function check(body: Record<string, unknown>) {
   return { ref: row.ref, secret, result };
 }
 
-const EVENTS = ["check_start", "checkout_open"];
+const EVENTS = ["check_start", "check_step", "checkout_open"];
+// check_step records which screen of the free check was reached, as /check#<step>.
+const STEPS = ["type", "amounts", "items", "reason", "contact"];
 async function event(body: Record<string, unknown>, origin: string) {
   if (!origin || !EVENTS.includes(String(body.kind))) return { ok: false };
+  if (body.kind === "check_step" && !STEPS.includes(String(body.step))) return { ok: false };
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await admin.from("visits").select("id", { count: "exact", head: true }).gte("created_at", since);
   if ((count ?? 0) >= 50000) return { ok: true };
   await admin.from("visits").insert({ kind: String(body.kind), source: cleanSource(body.source) ?? "direct",
-    campaign: cleanCampaign(body.campaign), path: "/check" });
+    campaign: cleanCampaign(body.campaign), path: body.kind === "check_step" ? `/check#${body.step}` : "/check" });
   return { ok: true };
 }
 

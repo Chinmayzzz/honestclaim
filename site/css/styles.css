@@ -710,3 +710,43 @@ html { scroll-behavior: smooth; }
 main, .top, .foot, .proof, .dock { position: relative; z-index: 1; }
 .top { z-index: 20; } .dock { z-index: 40; }
 @media print { .glow { display: none; } }
+
+/* ---------- Guides (/guides) ---------- */
+.crumbs ol { display: flex; flex-wrap: wrap; gap: .35rem; font-size: .8125rem; color: var(--faint); margin-bottom: 1.25rem; }
+.crumbs li + li::before { content: "›"; margin-right: .35rem; color: var(--faint); }
+.crumbs a { color: var(--soft); text-decoration: none; }
+.crumbs a:hover { color: var(--violet); text-decoration: underline; }
+.gdoc .legal__meta a { color: var(--soft); }
+.gverdict { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: 1.1rem; padding: .85rem 1rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: .9375rem; }
+.gtoc { margin-top: 1.5rem; padding: 1rem 1.15rem; border-left: 3px solid var(--violet); background: var(--surface); border-radius: 0 12px 12px 0; }
+.gtoc p { margin: 0; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.gtoc ol { margin-top: .5rem; padding-left: 1.2rem; list-style: decimal; display: grid; gap: .3rem; font-size: .9375rem; }
+.gdoc section { scroll-margin-top: 5.5rem; }
+.gdoc ol:not(.gtoc ol) { list-style: decimal; padding-left: 1.25rem; display: grid; gap: .5rem; margin-top: .85rem; }
+.gex { margin-top: 1rem; padding: 1rem 1.15rem; border-radius: 12px; border: 1px dashed var(--line-2); background: var(--surface); }
+.gex__t { margin: 0 !important; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.gex ul { margin-top: .5rem !important; }
+.gcta { margin-top: 2.5rem; padding: 1.25rem 1.35rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; }
+.gcta > div { flex: 1 1 18rem; }
+.gcta p { margin: 0 !important; color: var(--soft); }
+.gcta .gcta__t { font-family: var(--display, inherit); font-weight: 700; font-size: 1.125rem; color: var(--ink); margin-bottom: .3rem !important; }
+.gcta .btn { margin-top: 0; }
+.gfaq { margin-top: .85rem; }
+.gnote { margin-top: 2rem !important; font-size: .8125rem; color: var(--faint); }
+.gmore { margin-top: 3rem; max-width: 46rem; }
+.gmore h2 { font-size: 1.25rem; }
+.grels { margin-top: 1rem; display: grid; gap: .75rem; }
+@media (min-width: 44rem) { .grels { grid-template-columns: 1fr 1fr; } }
+.grels--index { margin-top: 1.75rem; max-width: 62rem; }
+.grel { display: grid; gap: .35rem; height: 100%; padding: 1rem 1.15rem; text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
+.grel b { font-size: 1rem; color: var(--ink); }
+.grel span { font-size: .875rem; color: var(--soft); }
+.grel:hover { border-color: var(--violet); }
+.grel:focus-visible { box-shadow: var(--ring); }
+
+/* How we check claims (homepage, replaces "Our promise") */
+@media (min-width: 60rem) { .vows--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.method__foot { margin-top: 2rem; font-size: .875rem; color: var(--deep-soft); }
+.method__foot a { color: inherit; text-underline-offset: .2em; }
+.checks__guides { margin-top: .9rem; font-size: .9375rem; }
+.checks__guides a { color: var(--violet); text-underline-offset: .2em; }

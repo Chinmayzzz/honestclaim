@@ -718,3 +718,8 @@ textarea.lpaper { display: block; width: 100%; min-height: 40rem; resize: vertic
   .pr .pr-item dt { color: #16132E; }
   .pr .pr-note { color: #16132E; }
 }
+
+/* Free check v4: follow-up rows on screen 3 (cover has four options, so it may wrap) */
+.seg--wrap { flex-wrap: wrap; }
+.qform .field + .qchips { margin: .55rem 0 1rem; }
+.pick-more--always { margin-top: .75rem; }

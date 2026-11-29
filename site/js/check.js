@@ -45,9 +45,12 @@
   function rupees(n) { return '₹' + Math.round(n || 0).toLocaleString('en-IN'); }
   function val(name) { var el = form.querySelector('[name="' + name + '"]:checked'); return el ? el.value : null; }
   function wa(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
-  function event(kind) {
-    try { post('case', { action: 'event', kind: kind, source: src().s, campaign: src().c || null }).catch(function () {}); } catch (e) {}
+  function event(kind, step) {
+    try { post('case', { action: 'event', kind: kind, step: step || null, source: src().s, campaign: src().c || null }).catch(function () {}); } catch (e) {}
   }
+  // Each question is counted once per visit, so the dashboard can show where people stop.
+  var seenSteps = {};
+  function stepSeen(k) { if (!started || seenSteps[k]) return; seenSteps[k] = true; event('check_step', k); }
   function digits(v) { return String(v || '').replace(/\D/g, ''); }
   function amount(name) { var d = digits(form[name].value); return d === '' ? null : Number(d); }
   function phoneOk() { return /^[6-9]\d{9}$/.test(digits(form.whatsapp.value).replace(/^(91|0)(?=\d{10}$)/, '')); }
@@ -85,7 +88,8 @@
   var screens = {};
   Array.prototype.forEach.call(form.querySelectorAll('.q'), function (q) { screens[q.getAttribute('data-q')] = q; });
   function order() {
-    return ['type', 'insurer', 'cashless', 'amounts', val('claim_type') === 'rejected' ? 'reason' : 'items', 'clause', 'cover', 'contact'];
+    // Four screens. Questions that only matter for some answers appear as follow-ups on screen 3.
+    return ['type', 'amounts', val('claim_type') === 'rejected' ? 'reason' : 'items', 'contact'];
   }
   var at = 0, started = false;
   // Tap screens move on by themselves. When someone comes back to one they already
@@ -101,7 +105,7 @@
     foot.appendChild(b);
   });
   function answered(k) {
-    var name = { type: 'claim_type', cashless: 'cashless', reason: 'reason', clause: 'clause_named', cover: 'cover' }[k];
+    var name = { type: 'claim_type' }[k];
     return !!(name && val(name));
   }
 
@@ -113,15 +117,15 @@
     bar.style.width = (12 + Math.round(88 * at / (list.length - 1))) + '%';
     var left = list.length - at - 1;
     count.textContent = 'Question ' + (at + 1) + ' of ' + list.length + ' · ' +
-      (left === 0 ? 'last step' : left >= 6 ? 'about 2 min left' : left >= 3 ? 'about 1 min left' : 'under a minute left');
+      (left === 0 ? 'last step' : left >= 2 ? 'about 1 min left' : 'under a minute left');
     back.hidden = at === 0;
     errorBox.hidden = true;
     refresh();
     summary();
     tips(list[at]);
     var again = screens[list[at]].querySelector('.q__again');
-    var rNext = screens.reason.querySelector('.q__next:not(.q__again)');
-    if (again) again.hidden = !answered(list[at]) || (list[at] === 'reason' && rNext && !rNext.hidden);
+    if (again) again.hidden = !answered(list[at]);
+    stepSeen(list[at]);
     if (focus !== false) {
       window.scrollTo({ top: 0 });
       var t = screens[list[at]].querySelector('.q__title');
@@ -135,21 +139,26 @@
     var reason = val('reason');
     var paidField = form.querySelector('[data-for="short_paid"]');
     if (paidField) paidField.hidden = type === 'rejected';
-    var showQ = {
-      room_limit: items.indexOf('room_rent') > -1,
-      addon: items.indexOf('non_payable') > -1,
-      accident: reason === 'waiting_initial' || reason === 'waiting_ped'
-    };
+    var showQ = need();
     Object.keys(showQ).forEach(function (k) { var el = form.querySelector('[data-show="' + k + '"]'); if (el) el.hidden = !showQ[k]; });
-    // "Why rejected" moves on by itself unless the accident question needs an answer.
-    var rNext = screens.reason.querySelector('.q__next:not(.q__again)');
-    if (rNext) rNext.hidden = !showQ.accident;
-    var rAgain = screens.reason.querySelector('.q__again');
-    if (rAgain && showQ.accident) rAgain.hidden = true;
     showCut();
     if (picked) picked.textContent = items.length + ' selected';
     if (side) summary();
   }
+
+  // Which follow-up questions apply. Each one changes the verdict only in these cases (see case/check.ts).
+  function need() {
+    var items = Array.prototype.map.call(form.querySelectorAll('[name="items"]:checked'), function (i) { return i.value; });
+    var reason = val('reason');
+    return {
+      room_limit: items.indexOf('room_rent') > -1,
+      addon: items.indexOf('non_payable') > -1,
+      accident: reason === 'waiting_initial' || reason === 'waiting_ped',
+      cover: reason === 'waiting_initial' || reason === 'waiting_ped' || reason === 'non_disclosure',
+      cashless: reason === 'documents'
+    };
+  }
+  function clause() { return val('claim_type') === 'rejected' ? val('clause_named2') : val('clause_named'); }
 
   // ---------- Running summary (laptops and tablets) ----------
   var NAMES = {
@@ -166,16 +175,17 @@
     var items = Array.prototype.map.call(form.querySelectorAll('[name="items"]:checked'), function (i) { return NAMES.items[i.value]; });
     var rows = [
       ['type', 'What happened', type ? NAMES.claim_type[type] : ''],
-      ['insurer', 'Insurer', form.insurer.value.trim()],
-      ['cashless', 'How it was claimed', val('cashless') ? NAMES.cashless[val('cashless')] : ''],
       ['amounts', type === 'rejected' ? 'Amount claimed' : 'Bill · Paid', bill ? (type === 'rejected' ? rupees(bill) : rupees(bill) + (paid != null ? ' · ' + rupees(paid) : '')) : '']
     ];
     if (type !== 'rejected' && bill && paid != null && paid <= bill) rows.push(['amounts', 'Amount cut', '<mark>' + rupees(bill - paid) + ' (' + Math.round((bill - paid) / bill * 100) + '%)</mark>', true]);
     if (type === 'rejected') rows.push(['reason', 'Reason', val('reason') ? NAMES.reason[val('reason')] : '']);
     else rows.push(['items', 'What was cut', items.join(', ')]);
-    if (val('room_limit')) rows.push(['items', 'Room-rent limit', NAMES.yn[val('room_limit')]]);
-    rows.push(['clause', 'Clause named', val('clause_named') ? NAMES.yn[val('clause_named')] : '']);
-    rows.push(['cover', 'Insured without break', val('cover') ? NAMES.cover[val('cover')] : '']);
+    var sc = type === 'rejected' ? 'reason' : 'items', nq = need();
+    if (val('room_limit') && nq.room_limit) rows.push(['items', 'Room-rent limit', NAMES.yn[val('room_limit')]]);
+    if (nq.cover) rows.push(['reason', 'Insured without break', val('cover') ? NAMES.cover[val('cover')] : '']);
+    if (nq.cashless) rows.push(['reason', 'How it was claimed', val('cashless') ? NAMES.cashless[val('cashless')] : '']);
+    rows.push([sc, 'Clause named', clause() ? NAMES.yn[clause()] : '']);
+    rows.push(['contact', 'Insurer', form.insurer.value.trim()]);
     var cur = list[at];
     sumTitle.textContent = cur === 'contact' ? 'Review your answers' : 'Your claim so far';
     sumList.innerHTML = rows.map(function (r) {
@@ -192,14 +202,10 @@
   // ---------- A tip beside each question ----------
   var TIPS = {
     type: ['i-file', 'Keep your settlement letter handy', 'That’s all you need for the free check. No bill or policy yet, and nothing to upload.'],
-    insurer: ['i-file', 'TPA or insurer?', 'If a TPA (like Medi Assist or Paramount) sent the letter, you can type the insurer named on it, or the TPA.'],
-    cashless: ['i-shield', 'Private by default', 'Your answers are deleted after 90 days unless you buy the kit.'],
     amounts: ['letter', 'Where to find it', ''],
-    items: ['i-help', 'Don’t know a term?', 'Tick what looks closest. Nothing here commits you to anything, and the kit checks every line.'],
-    reason: ['i-help', 'Not sure which one?', 'Pick the closest. The kit reads the exact words against your policy.'],
-    clause: ['i-file', 'Why this matters', 'Insurers should say which clause supports each cut. When none is named, that’s often worth asking about.'],
-    cover: ['i-clock', 'Why this matters', 'Waiting periods and some exclusions depend on how long you’ve been continuously insured.'],
-    contact: ['i-clock', 'Your result appears instantly', 'On this screen, with a case reference you can use with us on WhatsApp.']
+    items: ['i-help', 'Don’t know a term?', 'Tick what looks closest. Insurers should also name the clause behind each cut; when none is named, that’s often worth asking about.'],
+    reason: ['i-help', 'Not sure which one?', 'Pick the closest. A short follow-up may appear: waiting periods and some exclusions depend on how long you’ve been insured.'],
+    contact: ['i-clock', 'Your result appears instantly', 'On this screen, with a case reference you can use with us on WhatsApp. If a TPA (like Medi Assist) sent the letter, type the insurer named on it, or the TPA.']
   };
   function tips(k) {
     if (!tip) return;
@@ -222,8 +228,6 @@
   function problem(key) {
     var type = val('claim_type');
     if (key === 'type' && !type) return 'Choose whether the claim was paid less or rejected.';
-    if (key === 'insurer' && form.insurer.value.trim().length < 2) return "Enter your insurer's name, or tap one below.";
-    if (key === 'cashless' && !val('cashless')) return 'Choose how the claim was made.';
     if (key === 'amounts') {
       var bill = amount('bill'), paid = amount('paid');
       if (!(bill >= 100)) return 'Enter the hospital bill amount.';
@@ -232,8 +236,9 @@
     }
     if (key === 'items' && !form.querySelector('[name="items"]:checked')) return 'Tick at least one deduction you see on the letter.';
     if (key === 'reason' && !val('reason')) return 'Choose the reason the letter gives.';
-    if (key === 'clause' && !val('clause_named')) return 'Choose an answer.';
-    if (key === 'cover' && !val('cover')) return 'Choose an answer.';
+    if (key === 'reason' && need().cover && !val('cover')) return 'Choose how long you’ve been insured without a break.';
+    if (key === 'reason' && need().cashless && !val('cashless')) return 'Choose whether the claim was cashless or reimbursement.';
+    if ((key === 'items' || key === 'reason') && !clause()) return 'Say whether the letter names a policy clause (“Not sure” is fine).';
     return '';
   }
   function next() {
@@ -246,17 +251,17 @@
     var b = e.target.closest('.q__next');
     if (b) { e.preventDefault(); next(); return; }
     var chip = e.target.closest('.qchip');
-    if (chip) { form.insurer.value = chip.getAttribute('data-fill'); next(); }
+    if (chip) { form.insurer.value = chip.getAttribute('data-fill'); form.name.focus(); summary(); }
   });
   back.addEventListener('click', function () { show(at - 1); });
 
   form.addEventListener('change', function (e) {
     if (!started) { started = true; event('check_start'); }
+    errorBox.hidden = true;   // an answer was just given, so the old message no longer applies
     refresh();
     var q = e.target.closest('.q');
     if (!q || !q.hasAttribute('data-auto') || e.target.type !== 'radio') return;
     if (e.target.closest('.q__more')) return;           // a follow-up answer: wait for Next
-    if (q.getAttribute('data-q') === 'reason' && !screens.reason.querySelector('.q__next:not(.q__again)').hidden) return;
     // Let the choice show as selected for a moment, then move on.
     setTimeout(function () { if (order()[at] === q.getAttribute('data-q')) next(); }, 220);
   });
@@ -265,6 +270,7 @@
   form.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.target.type === 'checkbox' || e.target.type === 'radio') return;
     if (order()[at] === 'contact') {
+      if (e.target.name === 'insurer') { e.preventDefault(); form.name.focus(); }
       if (e.target.name === 'name') { e.preventDefault(); form.whatsapp.focus(); }
       return;
     }
@@ -284,12 +290,16 @@
     var items = type === 'short_paid'
       ? Array.prototype.map.call(form.querySelectorAll('[name="items"]:checked'), function (x) { return x.value; })
       : [val('reason')];
+    // Only answers to questions that were on screen are sent (a follow-up hidden by a later change is dropped).
+    var nq = need();
     var answers = {
       claim_type: type, items: items,
-      cashless: val('cashless') === 'yes' ? true : val('cashless') === 'no' ? false : null,
+      cashless: !nq.cashless ? null : val('cashless') === 'yes' ? true : val('cashless') === 'no' ? false : null,
       bill: amount('bill'), paid: type === 'short_paid' ? amount('paid') : 0,
-      cover: val('cover'), accident: val('accident'), room_limit: val('room_limit'), addon: val('addon'), clause_named: val('clause_named')
+      cover: nq.cover ? val('cover') : null, accident: nq.accident ? val('accident') : null,
+      room_limit: nq.room_limit ? val('room_limit') : null, addon: nq.addon ? val('addon') : null, clause_named: clause()
     };
+    if (form.insurer.value.trim().length < 2) return fail("Enter your insurer's name, or tap one above.");
     if (!form.name.value.trim()) return fail('Enter your name.');
     if (!phoneOk()) return fail('Enter a 10-digit Indian mobile number for WhatsApp.');
     if (!form.consent.checked || !form.owner.checked) return fail('Please tick both boxes to continue.');
