@@ -784,3 +784,16 @@ main, .top, .foot, .proof, .dock { position: relative; z-index: 1; }
 .method__foot a { color: inherit; text-underline-offset: .2em; }
 .checks__guides { margin-top: .9rem; font-size: .9375rem; }
 .checks__guides a { color: var(--violet); text-underline-offset: .2em; }
+
+/* Guide sources: numbered markers in the text and the Sources list */
+.gdoc sup.ref { font-size: .7em; line-height: 0; margin-left: .1em; }
+.gdoc sup.ref a { text-decoration: none; font-weight: 600; color: var(--violet); padding: 0 .15em; border-radius: 4px; }
+.gdoc sup.ref a:hover, .gdoc sup.ref a:focus-visible { background: var(--surface-2); outline: none; }
+.gsrc { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.gsrc__note { font-size: .875rem; color: var(--faint); margin-top: .35rem !important; }
+.gsrc ol { list-style: decimal; padding-left: 1.4rem; display: grid; gap: .9rem; margin-top: 1rem; font-size: .9rem; }
+.gsrc li { scroll-margin-top: 5.5rem; padding-left: .2rem; }
+.gsrc li:target { background: var(--surface-2); border-radius: 8px; box-shadow: 0 0 0 .35rem var(--surface-2); }
+.gsrc li > a { font-weight: 600; color: var(--ink); text-underline-offset: .2em; overflow-wrap: anywhere; }
+.gsrc__ref { display: block; margin-top: .15rem; color: var(--faint); font-size: .8125rem; }
+.gsrc q { display: block; margin-top: .35rem; padding-left: .7rem; border-left: 2px solid var(--line-2); color: var(--soft); font-style: italic; quotes: "“" "”"; }

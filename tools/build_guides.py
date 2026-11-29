@@ -77,11 +77,31 @@ def cta(kind="guide"):
           <a class="btn" href="{CHECK_URL}&amp;utm_campaign={kind}">Start the free check {ARROW}</a>
         </aside>"""
 
+def refs(text, n_sources):
+    """Turn [[n]] markers into superscript links to the Sources list."""
+    def one(m):
+        n = int(m.group(1))
+        assert 1 <= n <= n_sources, f"marker [[{n}]] has no source"
+        return f'<sup class="ref"><a href="#src-{n}" aria-label="Source {n}">{n}</a></sup>'
+    return re.sub(r"\[\[(\d+)\]\]", one, text)
+
+def sources_html(srcs):
+    items = []
+    for i, x in enumerate(srcs, 1):
+        quote = f'<q>{html.escape(x["quote"])}</q>' if x["quote"] else ""
+        items.append(f'<li id="src-{i}"><a href="{html.escape(x["url"])}" target="_blank" rel="noopener">{html.escape(x["title"])}</a>'
+                     f'<span class="gsrc__ref">{html.escape(x["ref"])} · {html.escape(x["clause"])}</span>{quote}</li>')
+    return ('<section id="sources" class="gsrc"><h2>Sources</h2><p class="gsrc__note">Official government pages. Quotes are the exact wording of each document; '
+            'numbers in the text above point here.</p><ol>' + "".join(items) + "</ol></section>")
+
 def build_guide(g):
     path = "/guides/" + g["slug"]
+    srcs = g["sources"]
+    used = set(int(n) for _, b in g["sections"] for n in re.findall(r"\[\[(\d+)\]\]", b))
+    assert used == set(range(1, len(srcs) + 1)), f"{g['slug']}: sources used {sorted(used)} vs {len(srcs)} listed"
     nav, bc = crumbs([("Home", "/"), ("Guides", "/guides"), (g["short"], path)])
     toc = "".join(f'<li><a href="#s{i+1}">{html.escape(h)}</a></li>' for i, (h, _) in enumerate(g["sections"]))
-    secs = "".join(f'\n        <section id="s{i+1}"><h2>{html.escape(h)}</h2>{b.strip()}</section>' for i, (h, b) in enumerate(g["sections"]))
+    secs = "".join(f'\n        <section id="s{i+1}"><h2>{html.escape(h)}</h2>{refs(b.strip(), len(srcs))}</section>' for i, (h, b) in enumerate(g["sections"]))
     verdict = ""
     if g["verdict"]:
         c, label = VERDICT[g["verdict"][0]]
@@ -92,19 +112,21 @@ def build_guide(g):
     body = f"""      {nav}
       <article class="legal__doc gdoc">
         <h1>{html.escape(g['h1'])}</h1>
-        <p class="legal__meta">By the HonestClaim team · Updated {UPDATED_TEXT} · <a href="/#method">How we check claims</a></p>
+        <p class="legal__meta">By the HonestClaim team · Updated {UPDATED_TEXT} · <a href="#sources">{len(srcs)} official sources</a> · <a href="/#method">How we check claims</a></p>
         <p class="legal__lead">{g['lead']}</p>
         {verdict}
         <nav class="gtoc" aria-label="On this page"><p>On this page</p><ol>{toc}</ol></nav>{secs}
         {cta(g['slug'])}
         <section id="faq-guide"><h2>Common questions</h2><div class="faq gfaq">{faq}</div></section>
-        <p class="gnote">General information based on IRDAI rules and public rulings as checked in November 2026, not legal advice. Your policy wording decides, and your insurer or the Ombudsman makes the final decision. We don’t guarantee outcomes.</p>
+        {sources_html(srcs)}
+        <p class="gnote">General information based on the official sources listed above, as checked on {UPDATED_TEXT}. Not legal advice. Your policy wording decides, and your insurer or the Ombudsman makes the final decision. We don’t guarantee outcomes.</p>
       </article>
       <section class="gmore" aria-labelledby="more-h"><h2 id="more-h">More guides</h2><ul class="grels">{related}</ul></section>"""
     schema = [
         {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["desc"],
          "datePublished": UPDATED, "dateModified": UPDATED, "inLanguage": "en-IN", "mainEntityOfPage": SITE + path,
          "author": {"@type": "Organization", "name": "HonestClaim", "url": SITE + "/"},
+         "citation": sorted({x["url"] for x in srcs}),
          "publisher": {"@type": "Organization", "name": "HonestClaim", "url": SITE + "/"}},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in g["faq"]]},
