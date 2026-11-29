@@ -100,11 +100,13 @@
     fetch(SUPA + '/auth/v1/otp?redirect_to=' + encodeURIComponent(back), {
       method: 'POST',
       headers: { apikey: KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, create_user: true })
+      // Never create accounts from this page: only existing owner accounts get a link.
+      body: JSON.stringify({ email: email, create_user: false })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
-        if (r.ok) { msg.textContent = 'Check your inbox for the sign-in link. It works once, on this device.'; return; }
         var code = d.error_code || d.code || '';
+        // Same answer whether or not the email has an account, so the page doesn't reveal who does.
+        if (r.ok || code === 'otp_disabled' || code === 'signup_disabled' || code === 'user_not_found') { msg.textContent = 'If this email has access, a sign-in link is on its way. It works once, on this device.'; return; }
         msg.textContent = code === 'email_address_not_authorized'
           ? 'Supabase only emails members of your Supabase team. Use the email on your Supabase account.'
           : code === 'over_email_send_rate_limit' ? 'Too many emails this hour. Try again later.'

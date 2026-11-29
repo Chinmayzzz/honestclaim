@@ -151,6 +151,15 @@ def build_index():
                       "Plain-language guides to health insurance claim deductions and rejections in India: proportionate deduction, consumables, waiting periods, “not required” rejections and how to complain.",
                       path, body, schema)
 
+def check_csp_hashes():
+    """Every inline <script> on the site must be allowed by its sha256 in site/_headers (Content-Security-Policy)."""
+    import base64, glob, hashlib
+    headers = open(os.path.join(ROOT, "_headers"), encoding="utf-8").read()
+    for f in glob.glob(os.path.join(ROOT, "*.html")) + glob.glob(os.path.join(ROOT, "guides", "*.html")):
+        for body in re.findall(r"<script>(.*?)</script>", open(f, encoding="utf-8").read(), re.S):
+            h = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
+            assert f"'sha256-{h}'" in headers, f"{f}: inline script not allowed by the CSP in site/_headers (sha256-{h})"
+
 def main():
     out = os.path.join(ROOT, "guides")
     os.makedirs(out, exist_ok=True)
@@ -159,6 +168,8 @@ def main():
         name = "index.html" if path == "/guides/" else path.split("/")[-1] + ".html"
         open(os.path.join(out, name), "w", encoding="utf-8").write(text)
         print("wrote", path)
+    check_csp_hashes()
+    print("CSP hashes OK")
 
 if __name__ == "__main__":
     main()

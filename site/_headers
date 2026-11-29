@@ -4,7 +4,11 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Strict-Transport-Security: max-age=31536000
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  # Only our own scripts (plus the one inline theme script, by hash) and Razorpay Checkout may run.
+  # If the theme script in the page head changes, update its sha256 here.
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-x9yx5Z2wucS6/UULsWZYFtDxHIE/jEVmuC2SBd/qZiE=' https://checkout.razorpay.com https://*.razorpay.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.razorpay.com; connect-src 'self' https://ostelutjsqabugyabqtf.supabase.co https://*.razorpay.com https://cloudflareinsights.com; frame-src https://*.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
 # CSS and JS file names don't change between releases, so browsers check for a new version on each visit.
 /css/*
