@@ -1,76 +1,82 @@
 # HonestClaim
 
-An honest second look at your health insurance claim settlement.
+**An honest second look at Indian health-insurance claim settlements.** Built with Claude.
 
-HonestClaim helps Indian health insurance policyholders whose claim was short-paid or rejected. They upload the settlement letter, the final hospital bill and the policy document. We audit every deduction, show the recoverable amount free, and charge a flat ₹299 for the full report and a ready-to-file grievance letter.
+HonestClaim (honestclaim.in, Nov–Dec 2026) helped people in India check whether their health-insurance claim had been unfairly cut or rejected. It checked each deduction against IRDAI regulations and the policy wording, and said plainly when a cut was fair.
 
-> **Stage:** concierge MVP. Audits are done by hand with AI help, and results are sent on WhatsApp. There is no login, dashboard or automated pipeline yet.
+I designed, built, launched and marketed it solo in about five weeks: idea to live payments in 12 days, then three weeks of iteration and launch marketing. It made its first sales, and I shut it down on 12 Dec 2026 when paid acquisition showed the channel couldn't reach people at the moment they had the problem. All live systems (database, hosting, payment keys) have been deleted; this repository is kept as a record of the work.
 
-## Principles
+> **How it was built:** with Claude as my coding partner. I owned the product decisions, regulatory research and rules, design direction, testing, launch and marketing; Claude wrote and checked much of the code under my direction. Commits authored "Claude" in the history reflect that.
 
-- The policyholder files any complaint in their own name. We don't represent them.
-- We never promise an outcome.
-- If a deduction is valid, we say so.
-- Uploaded documents are stored privately in India and deleted automatically after **29 days**.
+## What it did
 
-## Tech stack
+| Part | What it did | Price |
+|---|---|---|
+| Free check | 4 questions about the settlement letter, about a minute, no uploads. Shows each type of cut as *often challengeable*, *depends* or *usually valid*, with the rule in one line | Free |
+| Audit kit | The user types figures from the bill, letter and policy; every line is checked and a live "may be recoverable" total updates as they type | ₹99, 30 days |
+| Report | Dashboard with charts and a ranked "what to do" list, plus a 4-page printable PDF | Included |
+| Grievance letter | Pre-filled letter citing the exact IRDAI clauses, sent by the user in their own name; editable, downloadable, opens as an email draft | Included |
+| Guides | 6 plain-English guides to common deductions and how to complain (insurer, Bima Bharosa, Ombudsman) | Free |
 
-| Layer | Choice |
-|---|---|
-| Site | Static HTML, CSS and vanilla JS, mobile-first |
-| Hosting | Cloudflare Pages (free), custom domain honestclaim.in |
-| Server code | Supabase Edge Functions (`case`: uploads and daily cleanup; `admin`: owner dashboard) |
-| Database and storage | Supabase, Mumbai region (`ap-south-1`) |
-| Payments | Razorpay payment links |
-| Contact | WhatsApp click-to-chat |
+**Product principles:** never promise an outcome; say when the insurer is right; the customer files in their own name; no uploads of medical papers; no share of any money recovered.
 
-## Project structure
+## Architecture
+
+A static site on a CDN talked to a small serverless backend. Money moved only through Razorpay, and all business logic and data stayed server-side in India.
+
+| Layer | Technology | Why |
+|---|---|---|
+| Frontend | Static HTML, CSS, vanilla JS on Cloudflare Pages | Fast, cheap, no framework to maintain. PageSpeed 97 performance, 100 SEO on mobile |
+| Backend | Supabase Edge Functions (Deno, TypeScript) | Serverless endpoints, secrets kept server-side |
+| Database | Supabase Postgres (Mumbai), row-level security, pg_cron | Data stays in India; automatic deletion jobs |
+| Payments | Razorpay Standard Checkout and Payment Pages, signed webhooks | UPI, cards and net banking |
+| Auth | Supabase magic links for an admin allow-list; random hashed tokens for customers | No passwords stored anywhere |
+| Analytics | Own events table with UTM source and per-step events | Funnel visibility without an ad pixel on a health-data product |
+
+## Engineering highlights
+
+- **Rules engine from official sources.** [`supabase/functions/kit/engine.ts`](supabase/functions/kit/engine.ts) is a TypeScript port of my Python audit calculator ([`docs/audit-kit/tools/audit_calc.py`](docs/audit-kit/tools/audit_calc.py)). Every verdict cites the exact clause: IRDAI's Master Circular on Health Insurance (2024), the 2019 non-payable items lists, the 2019 exclusions guidelines, the 2020 proportionate-deduction circular and the 2020 standard definitions.
+- **Regression checks on every logic change.** When the free check went from 8 screens to 4, verdicts were compared across all 86,832 answer combinations to prove nothing changed; a later wording rewrite was checked across 53,760 cases. Deployed function code was compared byte for byte with the repository.
+- **Payments done safely.** Server-created orders, signature verification with a constant-time compare, a signed webhook as a backup path, and private kit links that are 24-byte random tokens stored only as SHA-256 hashes, valid 30 days.
+- **Security audit (30 Nov 2026).** Content-Security-Policy with a build step that fails if an inline script isn't hashed in the policy; HSTS, frame, MIME, referrer and permissions policies; database tables closed to public roles; admin sign-in that can't create accounts; git history reviewed for secrets.
+- **Privacy by design.** No medical documents uploaded, no IP addresses stored, consent recorded with version and time, and nightly deletion (unpaid checks after 90 days, paid cases after 12 months, logs after 7 days).
+- **Quality checks.** Automated runs at 320, 375, 768, 1280 and 1440 px in light and dark themes across the check, checkout, kit and report flow.
+
+## Repository layout
 
 ```
 honestclaim/
-├── site/                  # Everything Cloudflare Pages publishes (incl. _headers, robots.txt, sitemap.xml)
-│   ├── index.html         # Landing page
-│   ├── upload.html        # Placeholder until the upload form is built
-│   ├── css/styles.css     # Mobile-first styles and design tokens
-│   ├── js/main.js         # Small enhancements only, no framework
-│   └── assets/            # Images, icons, favicon
-├── supabase/migrations/   # SQL for tables, storage policies, retention
-├── docs/                  # Decisions, roadmap, copy drafts
-└── .env.example           # Environment variables (never commit real values)
+├── site/                     # Everything Cloudflare Pages published
+│   ├── index.html, check.html, kit.html, admin.html, guides/ ...
+│   ├── js/                   # check.js (free check), kit.js (audit kit + report + letter), admin.js
+│   ├── css/
+│   └── _headers              # Security headers and CSP
+├── supabase/
+│   ├── functions/case/       # Free check: validation, rate limits, category verdicts
+│   ├── functions/pay/        # Razorpay orders, signature checks, webhook
+│   ├── functions/kit/        # Audit kit API and rules engine (engine.ts)
+│   ├── functions/admin/      # Owner dashboard API
+│   └── migrations/           # SQL: tables, RLS, retention jobs
+├── docs/
+│   ├── audit-kit/            # Rules with sources, deduction playbook, templates, calculator
+│   ├── decisions.md          # Decision log
+│   ├── design.md             # Design direction and research
+│   └── roadmap.md
+└── tools/                    # Python build script for the guides
 ```
 
-## Running locally
+## Results and lessons
 
-No build step is needed. Open `site/index.html` in a browser, or serve the folder:
+Seven channels tested in four weeks (Instagram ads, SEO, X, Quora, Reddit, Product Hunt, LinkedIn), all tracked with my own UTM event logging. By shutdown: 487 tracked events, about 25 checks started, 6 completed, and 2 paying customers. Paid Instagram reach sent 182 visitors and produced one started check, so I stopped at about ₹1,400 of ad spend.
 
-```bash
-npx serve site
-```
+- **Demand timing beats targeting.** A cut claim is an event people search for when it happens; a broad social feed rarely catches them at that moment.
+- **Measure before scaling.** Owning the funnel data let me read a channel within days and stop early.
+- **Simplify the first step,** and prove the logic unchanged before shipping.
+- **Trust is a feature.** Saying when a cut is fair, citing official clauses and refusing uploads were product decisions.
+- **Close down responsibly.** Customer data deleted, database and hosting removed, payment keys revoked.
 
-## Environment variables
+## Note
 
-Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
+The legal pages and rules reflect Indian regulations as of late 2026 and are not legal advice. The code is shared for reference; all rights reserved.
 
-## Deployment
-
-Live at **https://honestclaim.in**. Cloudflare Pages deploys automatically from the `main` branch and publishes the `site/` folder (no build step). Security and cache headers are in `site/_headers`. Batch changes into one push: each push is one build.
-
-The admin and upload pages are kept out of search results (`site/_headers`, `robots.txt`).
-
-## Docs
-
-- [Roadmap](docs/roadmap.md): the step-by-step build plan
-- [Decisions](docs/decisions.md): what we decided and why
-- [Design](docs/design.md): colours, type, motion and the research behind them
-
-## Status
-
-Private repository. All rights reserved.
-
-## Audit kit
-
-The manual audit process lives in [`docs/audit-kit/`](docs/audit-kit/0-workflow.md): rules with sources, a deduction playbook, the IRDAI non-payable lists, templates and a calculator (`docs/audit-kit/tools/audit_calc.py`).
-
-## Case dashboard
-
-`site/admin.html` is the owner's private case dashboard. Sign-in is by email link, and access is checked on the server by the `admin` Edge Function against `private.settings.admin_emails`.
+Built by [Chinmay Bokolia](https://github.com/Chinmayzzz).
