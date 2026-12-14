@@ -7,9 +7,9 @@
 (function () {
   'use strict';
 
-  var BASE = 'https://ostelutjsqabugyabqtf.supabase.co/functions/v1/';
+  var BASE = 'https://your-project-ref.supabase.co/functions/v1/';
   var CONSENT_VERSION = '2026-11-21';
-  var WA = '917428078267';
+  var WA = '910000000000';
   var STORE = 'hc_case';
 
   var form = document.getElementById('check');

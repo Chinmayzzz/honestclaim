@@ -6,8 +6,8 @@
 (function () {
   'use strict';
 
-  var FN = 'https://ostelutjsqabugyabqtf.supabase.co/functions/v1/kit';
-  var WA = '917428078267';
+  var FN = 'https://your-project-ref.supabase.co/functions/v1/kit';
+  var WA = '910000000000';
   var t = new URLSearchParams(location.search).get('t') || '';
   var intro = document.getElementById('kit-intro');
   var errBox = document.getElementById('kit-error');

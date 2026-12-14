@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var SUPA = 'https://ostelutjsqabugyabqtf.supabase.co';
+  var SUPA = 'https://your-project-ref.supabase.co';
   var KEY = 'sb_publishable_mqkfhF6l9pfbvMoz8pwd-g_s6wPA1Xw'; // public key, safe in the browser
   var FN = SUPA + '/functions/v1/admin';
   var STORE = 'hc-admin-session';
@@ -21,7 +21,7 @@
     ['todo', 'To do'], ['checked', 'Free checks'], ['paid', 'Paid, kit not used'], ['report_ready', 'Reports generated'],
     ['closed', 'Closed'], ['all', 'All']
   ];
-  var PAY_PAGE = 'https://rzp.io/rzp/honestclaim-report';
+  var PAY_PAGE = 'https://rzp.io/rzp/your-payment-page';
   var VERDICT = { challengeable: 'Often challengeable', depends: 'Depends', valid: 'Usually valid' };
   var events = [], payments = [];
   var CLAIM = { short_paid: 'Short-paid', rejected: 'Rejected' };

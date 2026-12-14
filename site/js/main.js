@@ -203,7 +203,7 @@
 // The source is kept in this tab's sessionStorage so an upload can say where it came from.
 (function () {
   if (/^\/admin/.test(location.pathname)) return;
-  var FN = 'https://ostelutjsqabugyabqtf.supabase.co/functions/v1/case';
+  var FN = 'https://your-project-ref.supabase.co/functions/v1/case';
   var KEY = 'hc_src';
   function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 40); }
 
